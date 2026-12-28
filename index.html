@@ -707,6 +707,23 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   <button data-view="reserva" onclick="showView('reserva')"><span class="ico">◈</span>Reservas</button>
 </nav>
 
+<!-- Modal editar gasto -->
+<div class="modalback" id="editModal" style="z-index:45" onclick="if(event.target===this)hideEditModal()">
+  <div class="modal">
+    <div class="modalhead"><span>Editar gasto</span><button class="x" onclick="hideEditModal()">✕</button></div>
+    <label>O que você comprou?</label>
+    <input id="editDesc" maxlength="80">
+    <label>Valor total (R$)</label>
+    <input id="editTotal" type="number" min="0.01" step="0.01" inputmode="decimal">
+    <label>Data</label>
+    <input id="editDate" type="date">
+    <label>Categoria</label>
+    <select id="editCategory"></select>
+    <div class="tiny" id="editNote" style="margin-top:8px"></div>
+    <button class="primary" onclick="confirmEditPurchase()">Salvar alterações</button>
+  </div>
+</div>
+
 <!-- Modal repetir gasto -->
 <div class="modalback" id="dupModal" style="z-index:40" onclick="if(event.target===this)hideDupModal()">
   <div class="modal">
@@ -1102,12 +1119,67 @@ function showPurchase(id) {
      <div class="detailrow"><span>Pagamento</span><b>${paymentLabel(p)}</b></div>
      <h4>Parcelas</h4>${charges}
      <div class="inline-actions">
+       <button class="secondary" onclick="openEditPurchase('${p.id}')">Editar gasto</button>
        <button class="secondary" onclick="duplicatePurchase('${p.id}')">Repetir gasto</button>
-       <button class="danger" onclick="deletePurchase('${p.id}')">Excluir gasto</button>
-     </div>`;
+     </div>
+     <button class="danger" style="width:100%;margin-top:8px" onclick="deletePurchase('${p.id}')">Excluir gasto</button>`;
   document.getElementById('detailModal').classList.add('show');
 }
 function closeModal() { document.getElementById('detailModal').classList.remove('show'); }
+let pendingEditId = null;
+function openEditPurchase(id) {
+  const p = data.purchases.find(x => x.id === id);
+  if (!p) return;
+  pendingEditId = id;
+  document.getElementById('editDesc').value = p.name;
+  document.getElementById('editTotal').value = p.total;
+  document.getElementById('editDate').value = p.date;
+  document.getElementById('editCategory').innerHTML = data.budgets.map(c =>
+    `<option value="${c.id}" ${c.id === p.category ? 'selected' : ''}>${esc(c.name)}</option>`
+  ).join('');
+  document.getElementById('editNote').textContent = p.parts > 1
+    ? `Compra parcelada em ${p.parts}x: editar o valor recalcula as parcelas mantendo os meses da fatura.`
+    : 'Compra à vista.';
+  closeModal();
+  document.getElementById('editModal').classList.add('show');
+}
+function hideEditModal() {
+  pendingEditId = null;
+  document.getElementById('editModal').classList.remove('show');
+}
+function confirmEditPurchase() {
+  const p = data.purchases.find(x => x.id === pendingEditId);
+  if (!p) return;
+  const name = document.getElementById('editDesc').value.trim();
+  const total = Math.round(Number(document.getElementById('editTotal').value) * 100) / 100;
+  const date = document.getElementById('editDate').value;
+  const category = document.getElementById('editCategory').value;
+  if (!name || !total || total <= 0 || !date || !category) {
+    alert('Preencha nome, valor, data e categoria.');
+    return;
+  }
+  const n = Math.max(1, p.parts || 1);
+  const base = Math.floor((total / n) * 100) / 100;
+  const months = (p.charges && p.charges.length === n)
+    ? p.charges.map(c => c.month)
+    : Array.from({ length: n }, (_, i) => {
+        const [yy, mm] = ym(date).split('-').map(Number);
+        return monthKey(new Date(yy, mm - 1 + i, 1));
+      });
+  p.name = name;
+  p.total = total;
+  p.date = date;
+  p.category = category;
+  p.installment = base;
+  p.charges = months.map((month, i) => ({
+    month,
+    amount: i === n - 1 ? Math.round((total - base * (n - 1)) * 100) / 100 : base,
+    number: i + 1,
+    date: i === 0 ? date : month + '-01'
+  }));
+  hideEditModal();
+  persist();
+}
 
 let pendingDupId = null;
 function duplicatePurchase(id) {

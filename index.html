@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#6b1d38">
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='6' width='48' height='52' rx='13' fill='%237a1f3d'/%3E%3Crect x='15' y='6' width='6' height='52' fill='%234a1024'/%3E%3Ccircle cx='39' cy='25' r='10' fill='%23faf6f7'/%3E%3Ctext x='39' y='29.5' text-anchor='middle' font-family='Arial,sans-serif' font-size='13' font-weight='800' fill='%237a1f3d'%3E%24%3C/text%3E%3Crect x='27' y='41' width='5' height='9' rx='2' fill='%23f4ecef'/%3E%3Crect x='35' y='37' width='5' height='13' rx='2' fill='%23f4ecef'/%3E%3Crect x='43' y='33' width='5' height='17' rx='2' fill='%23ffffff'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='6' width='48' height='52' rx='13' fill='%237a1f3d'/%3E%3Crect x='15' y='6' width='6' height='52' fill='%234a1024'/%3E%3Ccircle cx='39' cy='25' r='10' fill='%23faf6f7'/%3E%3Ctext x='39' y='29.5' text-anchor='middle' font-family='Arial,sans-serif' font-size='13' font-weight='800' fill='%237a1f3d'%24%3C/text%3E%3Crect x='27' y='41' width='5' height='9' rx='2' fill='%23f4ecef'/%3E%3Crect x='35' y='37' width='5' height='13' rx='2' fill='%23f4ecef'/%3E%3Crect x='43' y='33' width='5' height='17' rx='2' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%237a1f3d' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='url(%23g)' stroke='%23ffffff' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Crect x='16' y='13' width='32' height='38' rx='6' fill='%23ffffff' fill-opacity='0.94'/%3E%3Crect x='16' y='13' width='6' height='38' rx='3' fill='%237a1f3d' fill-opacity='0.75'/%3E%3Crect x='26' y='21' width='16' height='7' rx='2' fill='%237a1f3d' fill-opacity='0.25'/%3E%3Crect x='26' y='32' width='16' height='3.5' rx='1.75' fill='%237a1f3d' fill-opacity='0.55'/%3E%3Crect x='26' y='39' width='11' height='3.5' rx='1.75' fill='%237a1f3d' fill-opacity='0.35'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%237a1f3d' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='url(%23g)' stroke='%23ffffff' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Crect x='16' y='13' width='32' height='38' rx='6' fill='%23ffffff' fill-opacity='0.94'/%3E%3Crect x='16' y='13' width='6' height='38' rx='3' fill='%237a1f3d' fill-opacity='0.75'/%3E%3Crect x='26' y='21' width='16' height='7' rx='2' fill='%237a1f3d' fill-opacity='0.25'/%3E%3Crect x='26' y='32' width='16' height='3.5' rx='1.75' fill='%237a1f3d' fill-opacity='0.55'/%3E%3Crect x='26' y='39' width='11' height='3.5' rx='1.75' fill='%237a1f3d' fill-opacity='0.35'/%3E%3C/svg%3E">
 <title>Meu Controle Financeiro</title>
 <style>
 :root {
@@ -33,41 +33,58 @@
   --shadow: 0 8px 24px rgba(74, 16, 36, 0.08);
 }
 
-/* Modo escuro-vinho refinado quando o navegador/sistema está em dark mode (evita o cinza/marrom apagado do "Locais escuros") */
+/* Neutraliza inversão forçada do Samsung Internet ("Locais escuros") para manter o tema vinho próprio */
 html.is-dark-inverted,
 html.samsung-dark {
-  filter: invert(1) hue-rotate(180deg);
+  filter: invert(1) hue-rotate(180deg) !important;
 }
 html.is-dark-inverted img,
-html.samsung-dark img {
+html.samsung-dark img,
+html.is-dark-inverted .hero,
+html.samsung-dark .hero {
   filter: invert(1) hue-rotate(180deg);
 }
 
 /* Quando o usuário escolhe o tema Vinho Escuro elegante */
 body.theme-wine-dark {
-  --bg: #160c10;
-  --panel: #221319;
-  --panel2: #2d1921;
-  --ink: #f7eef1;
-  --muted: #c6aeb6;
-  --line: #432531;
-  --accent: #c84b72;
-  --accent2: #a83358;
-  --accentbg: #381823;
-  --good: #4ec2a3;
-  --goodbg: #15332b;
-  --bad: #ff6b85;
-  --badbg: #3a1620;
-  --warn: #f2be6b;
-  --warnbg: #352712;
-  --hero1: #3b0b1c;
-  --hero2: #6e1835;
-  --hero3: #9e2c52;
-  --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+  --bg: #12090d;
+  --panel: #1f1016;
+  --panel2: #2b161f;
+  --ink: #fbf4f6;
+  --muted: #d4bcc4;
+  --line: #4a2635;
+  --accent: #d85a82;
+  --accent2: #b43d63;
+  --accentbg: #3d1926;
+  --good: #57d1b0;
+  --goodbg: #13362d;
+  --bad: #ff7a92;
+  --badbg: #421722;
+  --warn: #f8c878;
+  --warnbg: #3b2a12;
+  --hero1: #330817;
+  --hero2: #6b1633;
+  --hero3: #a32c52;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+}
+body.theme-wine-dark .card,
+body.theme-wine-dark .res-card,
+body.theme-wine-dark .monthbar,
+body.theme-wine-dark .tabs,
+body.theme-wine-dark .modal {
+  backdrop-filter: blur(10px);
+}
+body.theme-wine-dark input,
+body.theme-wine-dark select {
+  background: #2b161f;
+  color: #fbf4f6;
+  border-color: #4a2635;
 }
 body.theme-wine-dark input:focus,
 body.theme-wine-dark select:focus {
-  background: #221319;
+  background: #1f1016;
+  border-color: var(--accent);
 }
 body.theme-wine-dark .modalback {
   background: rgba(8, 4, 6, 0.72);
@@ -681,6 +698,19 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   <button data-view="reserva" onclick="showView('reserva')"><span class="ico">◈</span>Reservas</button>
 </nav>
 
+<!-- Modal repetir gasto -->
+<div class="modalback" id="dupModal" onclick="if(event.target===this)hideDupModal()">
+  <div class="modal">
+    <div class="modalhead"><span>Repetir gasto</span><button class="x" onclick="hideDupModal()">✕</button></div>
+    <div class="tiny" id="dupSummary" style="margin-bottom:6px"></div>
+    <label>Data do lançamento</label>
+    <input id="dupDate" type="date">
+    <label>Mês de referência / 1ª fatura</label>
+    <input id="dupMonth" type="month">
+    <button class="primary" onclick="confirmDuplicatePurchase()">Confirmar repetição</button>
+  </div>
+</div>
+
 <!-- Modal detalhes do gasto -->
 <div class="modalback" id="detailModal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
@@ -1053,32 +1083,50 @@ function showPurchase(id) {
 }
 function closeModal() { document.getElementById('detailModal').classList.remove('show'); }
 
+let pendingDupId = null;
 function duplicatePurchase(id) {
   const p = data.purchases.find(x => x.id === id);
   if (!p) return;
+  pendingDupId = id;
   const m = monthKey();
+  document.getElementById('dupSummary').textContent = `${p.name} · ${money(p.total)} (${paymentLabel(p)})`;
+  document.getElementById('dupDate').value = m + '-01';
+  document.getElementById('dupMonth').value = m;
+  document.getElementById('dupModal').classList.add('show');
+}
+function hideDupModal() {
+  pendingDupId = null;
+  document.getElementById('dupModal').classList.remove('show');
+}
+function confirmDuplicatePurchase() {
+  const p = data.purchases.find(x => x.id === pendingDupId);
+  if (!p) return;
+  const chosenDate = document.getElementById('dupDate').value;
+  const chosenMonth = document.getElementById('dupMonth').value || ym(chosenDate);
+  if (!chosenDate || !chosenMonth) { alert('Escolha a data e o mês.'); return; }
   const base = Math.floor(p.total / p.parts * 100) / 100;
   const charges = [];
-  const [yy, mm] = m.split('-').map(Number);
+  const [yy, mm] = chosenMonth.split('-').map(Number);
   for (let i = 0; i < p.parts; i++) {
     const month = monthKey(new Date(yy, mm - 1 + i, 1));
     const amount = i === p.parts - 1 ? Math.round((p.total - base * (p.parts - 1)) * 100) / 100 : base;
-    charges.push({ month, amount, number: i + 1, date: month + '-01' });
+    charges.push({ month, amount, number: i + 1, date: i === 0 ? chosenDate : month + '-01' });
   }
   data.purchases.push({
     id: crypto.randomUUID(),
     name: p.name,
     total: p.total,
-    date: m + '-01',
+    date: chosenDate,
     category: p.category,
     payment: p.payment,
     parts: p.parts,
     installment: base,
     charges
   });
+  hideDupModal();
   closeModal();
   persist();
-  alert('Gasto repetido em ' + monthLabel(m) + '!');
+  alert('Gasto repetido em ' + monthLabel(chosenMonth) + '!');
 }
 
 function undoClose() {

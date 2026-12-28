@@ -572,6 +572,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 
   <!-- LANÇAR -->
   <section id="add" class="view">
+    <div class="monthbar">
+      <button onclick="shiftMonth(-1)" aria-label="Mês anterior">‹</button>
+      <strong id="addMonthLabel"></strong>
+      <button onclick="shiftMonth(1)" aria-label="Próximo mês">›</button>
+    </div>
     <div class="viewtitle">Novo gasto</div>
     <div class="card">
       <div class="formgrid">
@@ -861,6 +866,8 @@ function render() {
 
   // Resumo
   document.getElementById('monthLabel').textContent = monthName();
+  const addMonthEl = document.getElementById('addMonthLabel');
+  if (addMonthEl) addMonthEl.textContent = monthName();
   document.getElementById('freeTotal').textContent = money(free);
   document.getElementById('incomeStat').textContent = money(data.income);
   document.getElementById('spentStat').textContent = money(totalSpent);
@@ -915,12 +922,13 @@ function render() {
       paymentLabel({ payment: c.payment, parts: c.parts }).toLowerCase().includes(q)
     );
   }
-  document.getElementById('transactions').innerHTML = charges.map(c =>
-    `<button class="secondary" style="display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;margin:7px 0;padding:12px" onclick="showPurchase('${c.purchaseId}')">
-      <span><b>${esc(c.purchaseName)}</b><br><span class="tiny">${fmtDate(c.purchaseDate)} · ${esc(labelOf(c.category))} · ${c.parts > 1 ? c.number + '/' + c.parts : paymentLabel({ payment: c.payment, parts: c.parts })}</span></span>
-      <b>${money(c.amount)} ›</b>
-    </button>`
-  ).join('') || (q ? '<div class="empty">Nenhum gasto encontrado para essa busca.</div>' : '<div class="empty">Nenhum gasto neste mês.</div>');
+  document.getElementById('transactions').innerHTML = charges.map(c => {
+    const payTxt = c.parts > 1 ? `${paymentLabel({ payment: c.payment, parts: c.parts })} · ${c.number}/${c.parts}` : paymentLabel({ payment: c.payment, parts: c.parts });
+    return `<button class="secondary" style="display:flex;width:100%;justify-content:space-between;align-items:flex-start;text-align:left;margin:7px 0;padding:12px;gap:10px" onclick="showPurchase('${c.purchaseId}')">
+      <span><b>${esc(c.purchaseName)}</b><br><span class="tiny">${fmtDate(c.purchaseDate)} · ${esc(labelOf(c.category))}</span><br><span class="tiny">${esc(payTxt)}</span></span>
+      <b style="white-space:nowrap">${money(c.amount)}</b>
+    </button>`;
+  }).join('') || (q ? '<div class="empty">Nenhum gasto encontrado para essa busca.</div>' : '<div class="empty">Nenhum gasto neste mês.</div>');
 
   document.getElementById('category').innerHTML = cats.map(c =>
     `<option value="${c.id}">${esc(c.name)} (${money(catBudget(c, m) - spent(c.id, m))})</option>`

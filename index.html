@@ -1026,9 +1026,10 @@ function invoiceMonths() {
 function shiftMonth(n) {
   current.setMonth(current.getMonth() + n);
   const m = monthKey();
+  const today = todayKey();
   const dateEl = document.getElementById('date');
   const firstDueEl = document.getElementById('firstDue');
-  if (dateEl) dateEl.value = m + '-01';
+  if (dateEl) dateEl.value = today.startsWith(m + '-') ? today : m + '-01';
   if (firstDueEl) firstDueEl.value = m;
   render();
 }

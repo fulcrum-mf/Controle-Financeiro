@@ -757,7 +757,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 <script>
 // Nova chave limpa para aplicar imediatamente os novos nomes e valores (Estilo & Cuidados R$ 150, Compras & Mimos R$ 60, Saídas & Transporte R$ 65)
 const KEY = 'meuControleFinanceiro_v5_vinho';
-const START_MONTH = '2027-03';
+const START_MONTH = '2026-12';
 const defaults = {
   income: 835,
   tithe: 10,
@@ -811,6 +811,11 @@ function persist() {
 }
 function money(n) { return Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 function monthKey(d = current) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function todayKey() {
+  const now = new Date();
+  return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+}
+
 function prevMonthKey(m) {
   const [y, mo] = m.split('-').map(Number);
   return monthKey(new Date(y, mo - 2, 1));
@@ -1018,7 +1023,15 @@ function invoiceMonths() {
   }));
   return Object.values(map).sort((a, b) => a.month.localeCompare(b.month));
 }
-function shiftMonth(n) { current.setMonth(current.getMonth() + n); render(); }
+function shiftMonth(n) {
+  current.setMonth(current.getMonth() + n);
+  const m = monthKey();
+  const dateEl = document.getElementById('date');
+  const firstDueEl = document.getElementById('firstDue');
+  if (dateEl) dateEl.value = m + '-01';
+  if (firstDueEl) firstDueEl.value = m;
+  render();
+}
 function toggleSettings() {
   if (currentView === 'settings') showView('home');
   else showView('settings');
@@ -1032,7 +1045,7 @@ function showView(id) {
   menuBtn.classList.toggle('is-open', id === 'settings');
   if (id === 'add') {
     const m = monthKey();
-    document.getElementById('date').value = m + '-01';
+    document.getElementById('date').value = todayKey();
     document.getElementById('firstDue').value = m;
   }
   render();
@@ -1073,6 +1086,7 @@ function addPurchase() {
   document.getElementById('desc').value = '';
   document.getElementById('totalValue').value = '';
   document.getElementById('installments').value = 1;
+  document.getElementById('date').value = todayKey();
   persist();
 }
 function showPurchase(id) {
@@ -1355,7 +1369,7 @@ if (savedTheme === 'dark' || savedTheme === 'light') {
 }
 detectSamsungDarkInvert();
 
-document.getElementById('date').value = START_MONTH + '-01';
+document.getElementById('date').value = todayKey();
 document.getElementById('firstDue').value = START_MONTH;
 render();
 </script>

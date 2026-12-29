@@ -86,10 +86,6 @@ body.theme-wine-dark select:focus {
   background: #1f1016;
   border-color: var(--accent);
 }
-body.theme-wine-dark input:focus,
-body.theme-wine-dark select:focus {
-  background: #221319;
-}
 body.theme-wine-dark .modalback {
   background: rgba(8, 4, 6, 0.72);
 }
@@ -479,39 +475,15 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   .cat-edit-row { grid-template-columns: 1fr 82px auto; }
 }
 
-.search-box {
-  margin-bottom: 10px;
-}
-.search-box input {
-  padding: 10px 12px;
-  font-size: 13px;
-  background: var(--panel2);
-}
-.mini-summary {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
-}
-.mini-stat {
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 10px 12px;
-}
+.search-box { margin-bottom: 10px; }
+.search-box input { padding: 10px 12px; font-size: 13px; background: var(--panel2); }
+.mini-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.mini-stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
 .mini-stat span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
 .mini-stat b { display: block; font-size: 14px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.inline-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-.inline-actions button {
-  flex: 1;
-}
-</style>
+.inline-actions { display: flex; gap: 8px; margin-top: 10px; }
+.inline-actions button { flex: 1; }
 
-<style>
 .income-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -524,29 +496,14 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   border-radius: 13px;
   padding: 10px 9px;
 }
-.income-box span {
-  display: block;
-  font-size: 10.5px;
-  color: var(--muted);
-  font-weight: 700;
-}
-.income-box b {
-  display: block;
-  font-size: 14px;
-  margin-top: 2px;
-  font-variant-numeric: tabular-nums;
-}
-.res-type {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent);
-  margin-top: 1px;
-  text-transform: capitalize;
-}
+.income-box span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.income-box b { display: block; font-size: 14px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.res-type { font-size: 11px; font-weight: 700; color: var(--accent); margin-top: 1px; text-transform: capitalize; }
 .pill.good { background: var(--goodbg); color: var(--good); }
 @media(max-width: 420px) {
-  .income-grid { grid-template-columns: 1fr 1fr; }
-  .income-grid .income-box:last-child { grid-column: 1 / -1; }
+  .income-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .income-box { padding: 8px 6px; }
+  .income-box b { font-size: 12.5px; }
 }
 .tabs {
   width: min(calc(100% - 14px), 530px);
@@ -574,25 +531,28 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Campos inline simplificados da Shopee */
-.shopee-edit-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 8px;
-}
-.shopee-edit-row label {
-  margin: 0 0 4px;
-  font-size: 11px;
-}
-.shopee-edit-row input {
-  padding: 10px 11px;
-  font-size: 14px;
+.toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  background: var(--ink);
+  color: var(--panel);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
   font-weight: 700;
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.22);
 }
-
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
 </style>
-
 </head>
 <body>
 <div class="app">
@@ -678,33 +638,35 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
         <div class="income-box"><span>Depositado</span><b id="shopeeDepStat">R$ 0,00</b></div>
       </div>
 
-      <div class="shopee-edit-row" style="grid-template-columns:1fr">
-        <div>
-          <label>Disponível agora (R$)</label>
-          <input id="shopeeAvailInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" onchange="saveShopeeAvailable()">
+      <div style="margin-top:6px">
+        <label>Disponível agora (R$)</label>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center">
+          <input id="shopeeAvailInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
+          <button class="icon-sm" onclick="saveShopeeAvailable()">Salvar</button>
         </div>
-      </div>
-      <div style="margin-top:8px">
-        <label>Lançar / editar comissão por mês</label>
-        <div class="cat-edit-row" style="grid-template-columns:1fr 110px auto;margin-bottom:0">
-          <input id="shopeeMonthInput" type="month">
-          <input id="shopeeMonthValInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
-          <button class="icon-sm" onclick="saveShopeeMonthEntry()">Salvar</button>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="secondary icon-sm" style="flex:1" onclick="adjustShopeeAvailable(-5)">- R$ 5</button>
+          <button class="secondary icon-sm" style="flex:1" onclick="adjustShopeeAvailable(5)">+ R$ 5</button>
+          <button class="secondary icon-sm" style="flex:1" onclick="adjustShopeeAvailable(10)">+ R$ 10</button>
         </div>
       </div>
 
-      <div class="tiny" id="shopeeRuleNote" style="margin-top:2px"></div>
+      <div class="tiny" id="shopeeRuleNote" style="margin-top:4px"></div>
       <div class="inline-actions" style="margin-top:4px">
         <button id="confirmDepositBtn" onclick="openDepositModal()">Confirmar depósito</button>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="sectiontitle">
-        <span>Comissões por mês</span>
-        <span class="tiny" id="shopeeGrandTotal">Acumulado: R$ 0,00</span>
-      </div>
-      <div id="shopeeMonthlyBreakdown"></div>
+      <hr style="margin:10px 0 6px">
+      <details>
+        <summary class="small muted" style="cursor:pointer;font-weight:700">Registrar comissão mensal (opcional)</summary>
+        <div style="margin-top:8px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <input id="shopeeMonthInput" type="month">
+            <input id="shopeeMonthValInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Valor (R$)">
+          </div>
+          <button class="secondary" style="width:100%;margin-top:8px;padding:10px 14px" onclick="saveShopeeMonthEntry()">Salvar mês</button>
+        </div>
+      </details>
     </div>
 
     <div class="card">
@@ -845,7 +807,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   </button>
   <button data-view="reserva" onclick="showView('reserva')">
     <span class="ico">
-      <svg viewBox="0 0 24 24" style="width:23px;height:23px;transform:translateY(-1.5px) scale(1.18);transform-origin:center;">
+      <svg viewBox="0 0 24 24" style="width:21px;height:21px;transform:translateY(0px) scale(1.06);transform-origin:center;">
         <path d="M19 10.5c0-3.4-3-6.2-6.8-6.2-2.8 0-5.2 1.5-6.3 3.6H4.5c-.6 0-1 .4-1 1v2.6c0 .6.4 1 1 1h1.1c.5 1.1 1.3 2.1 2.4 2.8v2.3h2.2v-1.2c.6.1 1.3.2 2 .2s1.4-.1 2-.2v1.2h2.2v-2.3c1.6-1 2.6-2.8 2.6-4.9Z"/>
         <path d="M19 10.5h1.5a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H19"/>
         <circle cx="8.2" cy="10.2" r="0.7" fill="currentColor" stroke="none"/>
@@ -926,11 +888,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 <script>
 const KEY = 'meuControleFinanceiro_v6_vinho';
 const START_MONTH = '2026-12';
-const defaultShopee = {
-  entries: {},
-  available: 0,
-  deposits: []
-};
+const defaultShopee = { entries: {}, available: 0, deposits: [] };
 const defaults = {
   income: 835, tithe: 10, savePercent: 50, natalPlan: 100,
   budgets: [
@@ -1058,12 +1016,7 @@ function render() {
   document.getElementById('shopeeAvailInput').value = sh.available ? sh.available.toFixed(2) : '';
   const mInp = document.getElementById('shopeeMonthInput');
   if (mInp && !mInp.value) mInp.value = monthKey();
-  const filledRows = sh.rows.filter(r => Number(r.total) > 0);
-  document.getElementById('shopeeGrandTotal').textContent = filledRows.length ? `Acumulado: ${money(sh.totalEarned)}` : 'Aguardando preenchimento';
-  document.getElementById('shopeeMonthlyBreakdown').innerHTML = filledRows.length ? filledRows.slice().reverse().map(r => {
-    const badge = r.pending <= 0.001 ? '<span class="pill good">Liberado</span>' : '<span class="pill">Em entrega</span>';
-    return `<div class="entry" style="align-items:stretch"><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${monthLabel(r.month)}</b><div style="display:flex;gap:6px;align-items:center">${badge}<button class="ghost small" onclick="fillShopeeMonth('${r.month}')">Editar</button><button class="ghost small bad" onclick="removeShopeeMonth('${r.month}')">✕</button></div></div><div class="income-grid" style="grid-template-columns:1fr 1fr;margin-top:7px;gap:7px"><div class="income-box" style="padding:8px 10px"><span>Comissão total</span><b>${money(r.total)}</b></div><div class="income-box" style="padding:8px 10px"><span>Pendente</span><b class="${r.pending <= 0.001 ? 'good' : ''}">${money(r.pending)}</b></div></div></div></div>`;
-  }).join('') : '<div class="empty">Preencha um mês acima para gerar o relatório.</div>';
+
   const deps = [...(data.shopee.deposits || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   document.getElementById('shopeeDepositsHistory').innerHTML = deps.length ? deps.map(d => `<div class="entry"><div><b>Depósito ${monthLabel(d.month)}</b><div class="tiny">${fmtDate(d.date)} · ${esc(d.destLabel || 'Registrado')}</div></div><b class="good">+${money(d.amount)}</b></div>`).join('') : '<div class="empty">Nenhum depósito confirmado ainda.</div>';
 
@@ -1092,12 +1045,26 @@ function render() {
   document.getElementById('budgetInputs').innerHTML = cats.map(c => `<div class="cat-edit-row"><input type="text" data-budget-name="${c.id}" value="${esc(c.name)}"><input type="number" step="0.01" data-budget-amount="${c.id}" value="${c.amount}"><button class="danger icon-sm" onclick="deleteCategory('${c.id}')">✕</button></div>`).join('');
 }
 
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
+}
 function saveShopeeAvailable() {
   const val = round2(Math.max(0, Number(document.getElementById('shopeeAvailInput').value) || 0));
-  const sh = computeShopeeBreakdown();
-  const maxAvail = round2(Math.max(0, sh.totalEarned - sh.totalDeposited));
-  if (val > maxAvail + 0.001) { alert(`Disponível maior que o saldo não depositado (${money(maxAvail)}).`); return; }
-  data.shopee.available = val; persist();
+  data.shopee.available = val;
+  persist();
+  showToast('Disponível salvo ✓');
+}
+function adjustShopeeAvailable(delta) {
+  const currentAvail = round2(Math.max(0, Number(data.shopee.available || 0)));
+  data.shopee.available = round2(Math.max(0, currentAvail + delta));
+  persist();
+  showToast((delta >= 0 ? '+' : '') + money(delta) + ' ✓');
 }
 function saveShopeeMonthEntry() {
   const m = document.getElementById('shopeeMonthInput').value;
@@ -1107,15 +1074,7 @@ function saveShopeeMonthEntry() {
   else data.shopee.entries[m] = amount;
   document.getElementById('shopeeMonthValInput').value = '';
   persist();
-}
-function fillShopeeMonth(m) {
-  document.getElementById('shopeeMonthInput').value = m;
-  document.getElementById('shopeeMonthValInput').value = Number(data.shopee.entries[m] || 0).toFixed(2);
-  document.getElementById('shopeeMonthValInput').focus();
-}
-function removeShopeeMonth(m) {
-  delete data.shopee.entries[m];
-  persist();
+  showToast('Comissão do mês salva ✓');
 }
 function openDepositModal() {
   const sh = computeShopeeBreakdown();
@@ -1149,7 +1108,6 @@ function showView(id) {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x.dataset.view === id));
   const menuBtn = document.getElementById('menuBtn'); menuBtn.textContent = id === 'settings' ? '✕' : '☰'; menuBtn.classList.toggle('is-open', id === 'settings');
   if (id === 'add') { document.getElementById('date').value = todayKey(); document.getElementById('firstDue').value = monthKey(); }
-  
   render();
 }
 function paymentChanged() { const cr = document.getElementById('payment').value === 'credit'; document.getElementById('installmentBox').classList.toggle('hidden', !cr); document.getElementById('firstDueBox').classList.toggle('hidden', !cr); updateInstallmentPreview(); }
@@ -1246,7 +1204,7 @@ function saveSettings() {
   data.natalPlan = Math.max(0, Number(document.getElementById('natalPlan').value) || 0);
   document.querySelectorAll('[data-budget-name]').forEach(inp => { const c = data.budgets.find(x => x.id === inp.dataset.budgetName); if (c) c.name = inp.value.trim() || c.name; });
   document.querySelectorAll('[data-budget-amount]').forEach(inp => { const c = data.budgets.find(x => x.id === inp.dataset.budgetAmount); if (c) c.amount = Math.max(0, Number(inp.value) || 0); });
-  persist(); alert('Configurações salvas!');
+  persist(); showToast('Configurações salvas ✓');
 }
 function exportData() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = 'backup-meu-controle-financeiro.json'; a.click(); }
 function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const x = JSON.parse(r.result); data = { ...structuredClone(defaults), ...x, shopee: x.shopee || structuredClone(defaultShopee) }; persist(); } catch { alert('Arquivo inválido.'); } }; r.readAsText(f); }
@@ -1256,8 +1214,8 @@ function toggleWineTheme() { applyWineTheme(document.body.classList.contains('th
 applyWineTheme(localStorage.getItem(KEY + '_theme') || 'light');
 document.getElementById('date').value = todayKey();
 document.getElementById('firstDue').value = START_MONTH;
-
 render();
 </script>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

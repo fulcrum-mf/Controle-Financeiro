@@ -86,6 +86,10 @@ body.theme-wine-dark select:focus {
   background: #1f1016;
   border-color: var(--accent);
 }
+body.theme-wine-dark input:focus,
+body.theme-wine-dark select:focus {
+  background: #221319;
+}
 body.theme-wine-dark .modalback {
   background: rgba(8, 4, 6, 0.72);
 }
@@ -475,15 +479,39 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   .cat-edit-row { grid-template-columns: 1fr 82px auto; }
 }
 
-.search-box { margin-bottom: 10px; }
-.search-box input { padding: 10px 12px; font-size: 13px; background: var(--panel2); }
-.mini-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.mini-stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.search-box {
+  margin-bottom: 10px;
+}
+.search-box input {
+  padding: 10px 12px;
+  font-size: 13px;
+  background: var(--panel2);
+}
+.mini-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mini-stat {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
 .mini-stat span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
 .mini-stat b { display: block; font-size: 14px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.inline-actions { display: flex; gap: 8px; margin-top: 10px; }
-.inline-actions button { flex: 1; }
+.inline-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.inline-actions button {
+  flex: 1;
+}
+</style>
 
+<style>
 .income-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -496,9 +524,25 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   border-radius: 13px;
   padding: 10px 9px;
 }
-.income-box span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; }
-.income-box b { display: block; font-size: 14px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.res-type { font-size: 11px; font-weight: 700; color: var(--accent); margin-top: 1px; text-transform: capitalize; }
+.income-box span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.income-box b {
+  display: block;
+  font-size: 14px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.res-type {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 1px;
+  text-transform: capitalize;
+}
 .pill.good { background: var(--goodbg); color: var(--good); }
 @media(max-width: 420px) {
   .income-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -531,6 +575,23 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Campos inline simplificados da Shopee */
+.shopee-edit-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.shopee-edit-row label {
+  margin: 0 0 4px;
+  font-size: 11px;
+}
+.shopee-edit-row input {
+  padding: 10px 11px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .toast {
   position: fixed;
   top: 16px;
@@ -538,7 +599,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   transform: translateX(-50%) translateY(-16px);
   background: var(--ink);
   color: var(--panel);
-  padding: 9px 16px;
+  padding: 9px 14px 9px 16px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
@@ -547,10 +608,24 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   pointer-events: none;
   transition: opacity .18s ease, transform .18s ease;
   box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
 }
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+.toast-undo {
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.3;
 }
 </style>
 </head>
@@ -770,8 +845,9 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   <button class="active" data-view="home" onclick="showView('home')">
     <span class="ico">
       <svg viewBox="0 0 24 24">
-        <path d="M3 10.5 12 3l9 7.5"/>
-        <path d="M5.5 9.5V20h13V9.5"/>
+        <path d="M4.2 11.2 11.2 4.6a1.2 1.2 0 0 1 1.6 0l7 6.6"/>
+        <path d="M6.2 10.2V18a1.8 1.8 0 0 0 1.8 1.8h8a1.8 1.8 0 0 0 1.8-1.8v-7.8"/>
+        <path d="M10.4 19.8v-4.2a1.6 1.6 0 0 1 3.2 0v4.2"/>
       </svg>
     </span>
     Resumo
@@ -825,11 +901,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
     <label>Valor depositado (R$)</label><input id="depAmount" type="number" min="0.01" step="0.01" inputmode="decimal">
     <label>Mês do depósito</label><input id="depMonth" type="month">
     <label>Para onde vai esse dinheiro? (camada extra)</label>
-    <select id="depDest">
-      <option value="natal">Reserva · Natal 2027</option>
-      <option value="principal">Reserva · Fundo de segurança</option>
-      <option value="none">Só registrar como depositado</option>
-    </select>
+    <select id="depDest"></select>
     <button class="primary" onclick="confirmShopeeDeposit()">Confirmar recebimento</button>
   </div>
 </div>
@@ -888,7 +960,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 <script>
 const KEY = 'meuControleFinanceiro_v6_vinho';
 const START_MONTH = '2026-12';
-const defaultShopee = { entries: {}, available: 0, deposits: [] };
+const defaultShopee = {
+  entries: {},
+  available: 0,
+  deposits: []
+};
 const defaults = {
   income: 835, tithe: 10, savePercent: 50, natalPlan: 100,
   budgets: [
@@ -916,9 +992,16 @@ function load() {
     return { ...structuredClone(defaults), ...x, reserves: { ...structuredClone(defaults.reserves), ...(x.reserves || {}) }, budgets: Array.isArray(x.budgets) && x.budgets.length ? x.budgets : structuredClone(defaults.budgets), shopee };
   } catch (e) { return structuredClone(defaults); }
 }
-function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); document.getElementById('savedStatus').textContent = '✓ Salvo · ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
-  catch (e) { document.getElementById('savedStatus').textContent = 'Erro ao salvar localmente.'; }
+function persist(toastMsg = 'Salvo ✓', undoFn = null) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    document.getElementById('savedStatus').textContent = '✓ Salvo · ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    if (toastMsg) showToast(toastMsg, undoFn);
+  }
+  catch (e) {
+    document.getElementById('savedStatus').textContent = 'Erro ao salvar localmente.';
+    showToast('Erro ao salvar');
+  }
   render();
 }
 const money = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -981,8 +1064,9 @@ function render() {
   document.getElementById('budgetStat').textContent = money(totalBudget);
   document.getElementById('categories').innerHTML = cats.length ? cats.map(c => {
     const b = catBudget(c, m), s = spent(c.id, m), left = b - s, carry = openingCarry(c.id, m);
+    const shopeeBoost = data.moves.filter(x => x.to === c.id && x.month === m && x.from === 'Shopee').reduce((acc, x) => acc + Number(x.amount || 0), 0);
     const p = b > 0 ? Math.min(100, Math.max(0, s / b * 100)) : (s > 0 ? 100 : 0);
-    return `<div class="cat"><div class="cathead"><div class="catname">${esc(c.name)}</div><div class="money ${left < 0 ? 'bad' : ''}">${money(left)}</div></div><div class="bar"><i class="${left < 0 ? 'over' : ''}" style="width:${p}%"></i></div><div class="small muted">Orçamento ${money(b)}${carry !== 0 ? ` · ant. ${money(carry)}` : ''} · gasto ${money(s)} ${left < 0 ? '<span class="pill red">Estourou</span>' : ''}</div></div>`;
+    return `<div class="cat"><div class="cathead"><div class="catname">${esc(c.name)} ${shopeeBoost > 0 ? `<span class="pill good" title="Reforço Shopee no mês">+${money(shopeeBoost)} Shopee</span>` : ''}</div><div class="money ${left < 0 ? 'bad' : ''}">${money(left)}</div></div><div class="bar"><i class="${left < 0 ? 'over' : ''}" style="width:${p}%"></i></div><div class="small muted">Orçamento ${money(b)}${carry !== 0 ? ` · ant. ${money(carry)}` : ''}${shopeeBoost > 0 ? ` · Shopee +${money(shopeeBoost)}` : ''} · gasto ${money(s)} ${left < 0 ? '<span class="pill red">Estourou</span>' : ''}</div></div>`;
   }).join('') : '<div class="empty">Nenhuma categoria cadastrada.</div>';
   const over = cats.filter(c => catBudget(c, m) - spent(c.id, m) < 0);
   document.getElementById('titheQuick').textContent = money(plannedTithe());
@@ -1046,25 +1130,36 @@ function render() {
 }
 
 let toastTimer = null;
-function showToast(msg) {
+let lastUndoFn = null;
+function showToast(msg, undoFn = null) {
   const el = document.getElementById('toast');
   if (!el) return;
-  el.textContent = msg;
+  lastUndoFn = typeof undoFn === 'function' ? undoFn : null;
+  el.innerHTML = `<span>${esc(msg)}</span>${lastUndoFn ? '<button type="button" class="toast-undo" onclick="runToastUndo()">Desfazer</button>' : ''}`;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    lastUndoFn = null;
+  }, lastUndoFn ? 4500 : 1700);
+}
+function runToastUndo() {
+  const fn = lastUndoFn;
+  lastUndoFn = null;
+  clearTimeout(toastTimer);
+  document.getElementById('toast').classList.remove('show');
+  if (typeof fn === 'function') fn();
 }
 function saveShopeeAvailable() {
+  const prev = round2(Math.max(0, Number(data.shopee.available || 0)));
   const val = round2(Math.max(0, Number(document.getElementById('shopeeAvailInput').value) || 0));
   data.shopee.available = val;
-  persist();
-  showToast('Disponível salvo ✓');
+  persist('Disponível salvo ✓', () => { data.shopee.available = prev; persist('Alteração desfeita ✓'); });
 }
 function adjustShopeeAvailable(delta) {
   const currentAvail = round2(Math.max(0, Number(data.shopee.available || 0)));
   data.shopee.available = round2(Math.max(0, currentAvail + delta));
-  persist();
-  showToast((delta >= 0 ? '+' : '') + money(delta) + ' ✓');
+  persist((delta >= 0 ? '+' : '') + money(delta) + ' ✓', () => { data.shopee.available = currentAvail; persist('Ajuste desfeito ✓'); });
 }
 function saveShopeeMonthEntry() {
   const m = document.getElementById('shopeeMonthInput').value;
@@ -1073,14 +1168,30 @@ function saveShopeeMonthEntry() {
   if (amount <= 0) delete data.shopee.entries[m];
   else data.shopee.entries[m] = amount;
   document.getElementById('shopeeMonthValInput').value = '';
+  persist('Comissão do mês salva ✓');
+}
+function fillShopeeMonth(m) {
+  document.getElementById('shopeeMonthInput').value = m;
+  document.getElementById('shopeeMonthValInput').value = Number(data.shopee.entries[m] || 0).toFixed(2);
+  document.getElementById('shopeeMonthValInput').focus();
+}
+function removeShopeeMonth(m) {
+  delete data.shopee.entries[m];
   persist();
-  showToast('Comissão do mês salva ✓');
 }
 function openDepositModal() {
   const sh = computeShopeeBreakdown();
   if (sh.available <= 0) return;
+  const sel = document.getElementById('depDest');
+  const catOpts = (data.budgets || []).map(c => `<option value="cat:${c.id}">Categoria · ${esc(c.name)}</option>`).join('');
+  sel.innerHTML = `
+    <option value="res:natal">Reserva · Natal 2027</option>
+    <option value="res:principal">Reserva · Fundo de segurança</option>
+    ${catOpts}
+    <option value="none">Só registrar como depositado</option>
+  `;
   document.getElementById('depAmount').value = sh.available.toFixed(2);
-  document.getElementById('depMonth').value = '2027-01';
+  document.getElementById('depMonth').value = monthKey();
   document.getElementById('depModalNote').textContent = `Disponível hoje: ${money(sh.available)}.`;
   document.getElementById('depositModal').classList.add('show');
 }
@@ -1090,10 +1201,20 @@ function confirmShopeeDeposit() {
   const depMonth = document.getElementById('depMonth').value || monthKey(), dest = document.getElementById('depDest').value;
   if (amount <= 0 || amount > data.shopee.available + 0.001) return;
   let destLabel = 'Registrado como depositado';
-  if (dest === 'natal' || dest === 'principal') { destLabel = labelOf(dest); data.contributions.push({ id: crypto.randomUUID(), from: 'Shopee', to: dest, amount, month: depMonth, desc: 'Comissão Shopee' }); }
+  if (dest === 'res:natal' || dest === 'res:principal') {
+    const resId = dest.split(':')[1];
+    destLabel = 'Reserva · ' + labelOf(resId);
+    data.contributions.push({ id: crypto.randomUUID(), from: 'Shopee', to: resId, amount, month: depMonth, desc: 'Comissão Shopee' });
+  } else if (dest && dest.startsWith('cat:')) {
+    const catId = dest.slice(4);
+    const catName = labelOf(catId);
+    destLabel = 'Categoria · ' + catName;
+    data.moves.push({ id: crypto.randomUUID(), from: 'Shopee', to: catId, amount, month: depMonth, desc: 'Depósito Shopee' });
+  }
   data.shopee.available = round2(Math.max(0, data.shopee.available - amount));
   data.shopee.deposits.push({ id: crypto.randomUUID(), month: depMonth, date: todayKey(), amount, dest, destLabel });
-  hideDepositModal(); persist();
+  hideDepositModal();
+  persist('Depósito confirmado ✓');
 }
 function invoiceMonths() {
   const map = {};
@@ -1123,7 +1244,7 @@ function addPurchase() {
   const base = Math.floor(total / n * 100) / 100, charges = [], [yy, mm] = first.split('-').map(Number);
   for (let i = 0; i < n; i++) { const month = monthKey(new Date(yy, mm - 1 + i, 1)); charges.push({ month, amount: i === n - 1 ? round2(total - base * (n - 1)) : base, number: i + 1, date: month + '-01' }); }
   data.purchases.push({ id: crypto.randomUUID(), name, total, date, category, payment, parts: n, installment: base, charges });
-  document.getElementById('desc').value = ''; document.getElementById('totalValue').value = ''; document.getElementById('installments').value = 1; persist();
+  document.getElementById('desc').value = ''; document.getElementById('totalValue').value = ''; document.getElementById('installments').value = 1; persist('Gasto salvo ✓');
 }
 function showPurchase(id) {
   const p = data.purchases.find(x => x.id === id); if (!p) return;
@@ -1149,7 +1270,7 @@ function confirmEditPurchase() {
   const n = Math.max(1, p.parts || 1), base = Math.floor(total / n * 100) / 100;
   const months = p.charges?.length === n ? p.charges.map(c => c.month) : Array.from({ length: n }, (_, i) => { const [yy, mm] = ym(date).split('-').map(Number); return monthKey(new Date(yy, mm - 1 + i, 1)); });
   Object.assign(p, { name, total, date, category, installment: base, charges: months.map((month, i) => ({ month, amount: i === n - 1 ? round2(total - base * (n - 1)) : base, number: i + 1, date: i === 0 ? date : month + '-01' })) });
-  hideEditModal(); persist();
+  hideEditModal(); persist('Gasto atualizado ✓');
 }
 function duplicatePurchase(id) { const p = data.purchases.find(x => x.id === id); if (!p) return; pendingDupId = id; document.getElementById('dupSummary').textContent = `${p.name} · ${money(p.total)}`; document.getElementById('dupDate').value = monthKey() + '-01'; closeModal(); document.getElementById('dupModal').classList.add('show'); }
 function hideDupModal() { pendingDupId = null; document.getElementById('dupModal').classList.remove('show'); }
@@ -1158,9 +1279,19 @@ function confirmDuplicatePurchase() {
   const chosenMonth = ym(chosenDate), base = Math.floor(p.total / p.parts * 100) / 100, charges = [], [yy, mm] = chosenMonth.split('-').map(Number);
   for (let i = 0; i < p.parts; i++) { const month = monthKey(new Date(yy, mm - 1 + i, 1)); charges.push({ month, amount: i === p.parts - 1 ? round2(p.total - base * (p.parts - 1)) : base, number: i + 1, date: i === 0 ? chosenDate : month + '-01' }); }
   data.purchases.push({ ...structuredClone(p), id: crypto.randomUUID(), date: chosenDate, charges });
-  hideDupModal(); persist();
+  hideDupModal(); persist('Gasto repetido ✓');
 }
-function deletePurchase(id) { if (confirm('Excluir este gasto?')) { data.purchases = data.purchases.filter(p => p.id !== id); closeModal(); persist(); } }
+function deletePurchase(id) {
+  if (!confirm('Excluir este gasto?')) return;
+  const idx = data.purchases.findIndex(p => p.id === id);
+  const removed = idx >= 0 ? structuredClone(data.purchases[idx]) : null;
+  data.purchases = data.purchases.filter(p => p.id !== id);
+  closeModal();
+  persist('Gasto excluído ✓', removed ? () => {
+    data.purchases.splice(Math.min(idx, data.purchases.length), 0, removed);
+    persist('Exclusão desfeita ✓');
+  } : null);
+}
 function addCategory() { const name = document.getElementById('newCatName').value.trim(), amount = Math.max(0, Number(document.getElementById('newCatAmount').value) || 0); if (!name) return; data.budgets.push({ id: 'cat_' + Date.now(), name, amount }); document.getElementById('newCatName').value = ''; document.getElementById('newCatAmount').value = ''; persist(); }
 function deleteCategory(id) { if (data.budgets.length <= 1) return; if (confirm('Excluir categoria?')) { data.budgets = data.budgets.filter(c => c.id !== id); persist(); } }
 function registerContributions() { const m = monthKey(); if (data.contributions.some(x => x.month === m && x.desc === 'Aporte mensal')) return; const principal = plannedSafety(), natal = Math.max(0, Number(data.natalPlan ?? 100) || 0); if (!confirm(`Confirmar ${money(principal)} (Segurança) e ${money(natal)} (Natal 2027)?`)) return; if (principal > 0) data.contributions.push({ id: crypto.randomUUID(), from: 'Renda', to: 'principal', amount: principal, month: m, desc: 'Aporte mensal' }); if (natal > 0) data.contributions.push({ id: crypto.randomUUID(), from: 'Renda', to: 'natal', amount: natal, month: m, desc: 'Aporte mensal' }); persist(); }
@@ -1171,7 +1302,7 @@ function confirmReserveOp() {
   if (!amount || amount <= 0) return;
   if (op === 'add') data.contributions.push({ id: crypto.randomUUID(), from: 'Renda', to: activeReserveId, amount, month: monthKey(), desc: desc || 'Aporte extra' });
   else data.moves.push({ id: crypto.randomUUID(), from: activeReserveId, to: 'Retirada', amount, month: monthKey(), desc: desc || 'Retirada' });
-  hideReserveModal(); persist();
+  hideReserveModal(); persist('Reserva atualizada ✓');
 }
 function openClose() {
   const m = monthKey(); if (data.closed[m]) return; pendingClose = {};
@@ -1194,9 +1325,9 @@ function saveClose() {
     if (vals.natal > 0) data.moves.push({ id: crypto.randomUUID(), from: c.id, to: 'natal', amount: vals.natal, desc: 'Sobra do fechamento', month: m });
     summary[c.id] = { carry: vals.carry };
   }
-  data.closed[m] = summary; hideClose(); persist();
+  data.closed[m] = summary; hideClose(); persist('Mês fechado ✓');
 }
-function undoClose() { const m = monthKey(); delete data.closed[m]; data.moves = data.moves.filter(x => !(x.month === m && x.desc === 'Sobra do fechamento')); persist(); }
+function undoClose() { const m = monthKey(); delete data.closed[m]; data.moves = data.moves.filter(x => !(x.month === m && x.desc === 'Sobra do fechamento')); persist('Fechamento desfeito ✓'); }
 function saveSettings() {
   data.income = Math.max(0, Number(document.getElementById('income').value) || 0);
   data.tithe = Math.min(100, Math.max(0, Number(document.getElementById('tithe').value) || 0));
@@ -1204,7 +1335,7 @@ function saveSettings() {
   data.natalPlan = Math.max(0, Number(document.getElementById('natalPlan').value) || 0);
   document.querySelectorAll('[data-budget-name]').forEach(inp => { const c = data.budgets.find(x => x.id === inp.dataset.budgetName); if (c) c.name = inp.value.trim() || c.name; });
   document.querySelectorAll('[data-budget-amount]').forEach(inp => { const c = data.budgets.find(x => x.id === inp.dataset.budgetAmount); if (c) c.amount = Math.max(0, Number(inp.value) || 0); });
-  persist(); showToast('Configurações salvas ✓');
+  persist('Configurações salvas ✓');
 }
 function exportData() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = 'backup-meu-controle-financeiro.json'; a.click(); }
 function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const x = JSON.parse(r.result); data = { ...structuredClone(defaults), ...x, shopee: x.shopee || structuredClone(defaultShopee) }; persist(); } catch { alert('Arquivo inválido.'); } }; r.readAsText(f); }
@@ -1214,6 +1345,7 @@ function toggleWineTheme() { applyWineTheme(document.body.classList.contains('th
 applyWineTheme(localStorage.getItem(KEY + '_theme') || 'light');
 document.getElementById('date').value = todayKey();
 document.getElementById('firstDue').value = START_MONTH;
+
 render();
 </script>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

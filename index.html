@@ -33,6 +33,7 @@
   --shadow: 0 8px 24px rgba(74, 16, 36, 0.08);
 }
 
+/* Neutraliza inversão forçada do Samsung Internet ("Locais escuros") para manter o tema vinho próprio */
 html.is-dark-inverted,
 html.samsung-dark {
   filter: invert(1) hue-rotate(180deg) !important;
@@ -44,6 +45,7 @@ html.samsung-dark .hero {
   filter: invert(1) hue-rotate(180deg);
 }
 
+/* Quando o usuário escolhe o tema Vinho Escuro elegante */
 body.theme-wine-dark {
   color-scheme: dark;
   --bg: #12090d;
@@ -83,6 +85,10 @@ body.theme-wine-dark input:focus,
 body.theme-wine-dark select:focus {
   background: #1f1016;
   border-color: var(--accent);
+}
+body.theme-wine-dark input:focus,
+body.theme-wine-dark select:focus {
+  background: #221319;
 }
 body.theme-wine-dark .modalback {
   background: rgba(8, 4, 6, 0.72);
@@ -277,9 +283,12 @@ button.icon-sm {
   font-weight: 700;
   forced-color-adjust: none;
 }
-.pill.red { background: var(--badbg); color: var(--bad); }
-.pill.good { background: var(--goodbg); color: var(--good); }
+.pill.red {
+  background: var(--badbg);
+  color: var(--bad);
+}
 
+/* Blocos de Reservas padronizados */
 .res-card {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -303,13 +312,6 @@ button.icon-sm {
   font-weight: 700;
   color: var(--ink);
 }
-.res-type {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent);
-  margin-top: 1px;
-  text-transform: capitalize;
-}
 .res-val {
   font-size: 28px;
   font-weight: 850;
@@ -322,6 +324,9 @@ button.icon-sm {
   font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
+}
+.res-meta div {
+  display: block;
 }
 .res-btn {
   flex-shrink: 0;
@@ -348,46 +353,6 @@ button.icon-sm {
   forced-color-adjust: none;
 }
 
-.income-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 4px;
-}
-.income-box {
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 10px 9px;
-}
-.income-box span {
-  display: block;
-  font-size: 10.5px;
-  color: var(--muted);
-  font-weight: 700;
-}
-.income-box b {
-  display: block;
-  font-size: 14px;
-  margin-top: 2px;
-  font-variant-numeric: tabular-nums;
-}
-.shopee-edit-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 8px;
-}
-.shopee-edit-row label {
-  margin: 0 0 4px;
-  font-size: 11px;
-}
-.shopee-edit-row input {
-  padding: 10px 11px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
 .notice {
   background: var(--warnbg);
   color: var(--warn);
@@ -404,45 +369,30 @@ button.icon-sm {
   bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(calc(100% - 14px), 530px);
+  width: min(calc(100% - 24px), 480px);
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 22px;
   display: flex;
   justify-content: space-around;
   z-index: 10;
-  padding: 6px 4px;
+  padding: 6px;
   box-shadow: 0 12px 32px rgba(74, 16, 36, 0.14);
 }
 .tabs button {
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 8px 2px;
+  padding: 8px 6px;
   flex: 1;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
-.tabs button .ico {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-}
-.tabs button svg {
-  width: 20px;
-  height: 20px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+.tabs button .ico { font-size: 16px; line-height: 1; }
 .tabs button.active {
   color: var(--accent);
   background: var(--accentbg);
@@ -516,29 +466,133 @@ input:focus, select:focus { border-color: var(--accent); background: #ffffff; }
 .detailrow span { color: var(--muted); font-size: 13px; }
 .detailrow b { text-align: right; font-variant-numeric: tabular-nums; }
 .splitrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+.splitrow label { font-size: 11px; }
 .backupbar { font-size: 11px; color: var(--muted); text-align: center; padding: 8px 4px; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 
 @media(max-width: 420px) {
   .hero-stats { grid-template-columns: 1fr 1fr; }
   .hero-stats .hero-stat:last-child { grid-column: 1 / -1; }
-  .income-grid { grid-template-columns: 1fr 1fr; }
-  .income-grid .income-box:last-child { grid-column: 1 / -1; }
   .formgrid { grid-template-columns: 1fr; }
   .wide { grid-column: auto; }
   .splitrow { grid-template-columns: 1fr; }
   .cat-edit-row { grid-template-columns: 1fr 82px auto; }
 }
 
-.search-box { margin-bottom: 10px; }
-.search-box input { padding: 10px 12px; font-size: 13px; background: var(--panel2); }
-.mini-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.mini-stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.search-box {
+  margin-bottom: 10px;
+}
+.search-box input {
+  padding: 10px 12px;
+  font-size: 13px;
+  background: var(--panel2);
+}
+.mini-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mini-stat {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
 .mini-stat span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
 .mini-stat b { display: block; font-size: 14px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.inline-actions { display: flex; gap: 8px; margin-top: 10px; }
-.inline-actions button { flex: 1; }
+.inline-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.inline-actions button {
+  flex: 1;
+}
 </style>
+
+<style>
+.income-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+.income-box {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 10px 9px;
+}
+.income-box span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.income-box b {
+  display: block;
+  font-size: 14px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.res-type {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 1px;
+  text-transform: capitalize;
+}
+.pill.good { background: var(--goodbg); color: var(--good); }
+@media(max-width: 420px) {
+  .income-grid { grid-template-columns: 1fr 1fr; }
+  .income-grid .income-box:last-child { grid-column: 1 / -1; }
+}
+.tabs {
+  width: min(calc(100% - 14px), 530px);
+  padding: 6px 4px;
+}
+.tabs button {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 2px;
+  gap: 3px;
+}
+.tabs button .ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
+.tabs button svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Campos inline simplificados da Shopee */
+.shopee-edit-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.shopee-edit-row label {
+  margin: 0 0 4px;
+  font-size: 11px;
+}
+.shopee-edit-row input {
+  padding: 10px 11px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -624,14 +678,18 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
         <div class="income-box"><span>Depositado</span><b id="shopeeDepStat">R$ 0,00</b></div>
       </div>
 
-      <div class="shopee-edit-row">
+      <div class="shopee-edit-row" style="grid-template-columns:1fr">
         <div>
           <label>Disponível agora (R$)</label>
           <input id="shopeeAvailInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" onchange="saveShopeeAvailable()">
         </div>
-        <div>
-          <label>Comissão total dez/26 (R$)</label>
-          <input id="shopeeDecInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" onchange="saveShopeeCurrentMonth()">
+      </div>
+      <div style="margin-top:8px">
+        <label>Lançar / editar comissão por mês</label>
+        <div class="cat-edit-row" style="grid-template-columns:1fr 110px auto;margin-bottom:0">
+          <input id="shopeeMonthInput" type="month">
+          <input id="shopeeMonthValInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
+          <button class="icon-sm" onclick="saveShopeeMonthEntry()">Salvar</button>
         </div>
       </div>
 
@@ -749,32 +807,39 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 <nav class="tabs">
   <button class="active" data-view="home" onclick="showView('home')">
     <span class="ico">
-      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path d="M4 10.8 11.2 4.4a1.2 1.2 0 0 1 1.6 0L20 10.8"/>
+        <path d="M6 9.5V18a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 18V9.5"/>
+        <path d="M10 19.5v-4.5a2 2 0 0 1 4 0v4.5"/>
+      </svg>
     </span>
     Resumo
   </button>
   <button data-view="incomeView" onclick="showView('incomeView')">
     <span class="ico">
       <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="8.5"/>
-        <path d="M14.2 9.4a2.4 2.4 0 0 0-2.2-1.2c-1.4 0-2.3.7-2.3 1.7 0 2.3 4.6 1.2 4.6 3.9 0 1.1-1 1.9-2.5 1.9-1.1 0-2-.5-2.4-1.3"/>
-        <path d="M12 6.6v10.8"/>
+        <circle cx="12" cy="12" r="8.2"/>
+        <path d="M14.1 9.5a2.3 2.3 0 0 0-2.1-1.2c-1.35 0-2.2.65-2.2 1.6 0 2.15 4.4 1.15 4.4 3.7 0 1.05-.95 1.8-2.35 1.8-1.05 0-1.9-.45-2.3-1.2"/>
+        <path d="M12 6.8v10.4"/>
       </svg>
     </span>
     Rendas
   </button>
   <button data-view="add" onclick="showView('add')">
     <span class="ico">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path d="M12 5.5v13"/>
+        <path d="M5.5 12h13"/>
+      </svg>
     </span>
     Lançar
   </button>
   <button data-view="card" onclick="showView('card')">
     <span class="ico">
       <svg viewBox="0 0 24 24">
-        <rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/>
-        <path d="M2.5 10h19"/>
-        <path d="M6.5 14.5h4"/>
+        <rect x="2.8" y="6" width="18.4" height="12" rx="3.4"/>
+        <path d="M2.8 10.2h18.4"/>
+        <path d="M6.8 14.6h3.6"/>
       </svg>
     </span>
     Cartão
@@ -782,10 +847,9 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   <button data-view="reserva" onclick="showView('reserva')">
     <span class="ico">
       <svg viewBox="0 0 24 24">
-        <path d="M19 11.5c0-3.3-3-6-6.8-6-2.8 0-5.2 1.4-6.3 3.5H4.5c-.6 0-1 .4-1 1v2.5c0 .6.4 1 1 1h1.1c.5 1.1 1.3 2.1 2.4 2.8v2.2h2.2v-1.2c.6.1 1.3.2 2 .2s1.4-.1 2-.2v1.2h2.2v-2.2c1.6-1 2.6-2.8 2.6-4.8Z"/>
-        <path d="M19 11.5h1.5a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H19"/>
-        <path d="M10.5 8.5h3"/>
-        <circle cx="8.2" cy="11.2" r="0.7" fill="currentColor" stroke="none"/>
+        <path d="M18.2 12.2c0-2.9-2.6-5.2-5.9-5.2-2.4 0-4.5 1.2-5.4 3H5.5a1 1 0 0 0-1 1v1.8a1 1 0 0 0 1 1h1.1c.5 1 1.2 1.8 2.2 2.3v1.9h1.9v-1c.6.1 1.2.2 1.8.2s1.2-.1 1.8-.2v1h1.9v-1.9c1.3-.8 2.2-2.3 2.2-4Z"/>
+        <path d="M18.2 12.2h1.4a.9.9 0 0 1 .9.9v.8a.9.9 0 0 1-.9.9h-1.4"/>
+        <circle cx="9.2" cy="11.3" r="0.85" fill="currentColor" stroke="none"/>
       </svg>
     </span>
     Reservas
@@ -816,6 +880,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
     <label>Valor total (R$)</label><input id="editTotal" type="number" min="0.01" step="0.01" inputmode="decimal">
     <label>Data</label><input id="editDate" type="date">
     <label>Categoria</label><select id="editCategory"></select>
+    <div class="tiny" id="editNote" style="margin-top:8px"></div>
     <button class="primary" onclick="confirmEditPurchase()">Salvar alterações</button>
   </div>
 </div>
@@ -860,11 +925,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 </div>
 
 <script>
-const KEY = 'meuControleFinanceiro_v5_vinho';
+const KEY = 'meuControleFinanceiro_v6_vinho';
 const START_MONTH = '2026-12';
 const defaultShopee = {
-  entries: { '2026-10': 1.70, '2026-11': 6.90, '2026-12': 64.10 },
-  available: 14.70,
+  entries: {},
+  available: 0,
   deposits: []
 };
 const defaults = {
@@ -974,6 +1039,7 @@ function render() {
     ? `<button class="secondary" style="width:100%" onclick="undoClose()">Desfazer fechamento deste mês</button>`
     : `<button style="width:100%" onclick="openClose()">Fechar mês e destinar sobras</button>`;
 
+  // Rendas
   document.getElementById('fixedIncomeVal').textContent = money(data.income);
   document.getElementById('fixedIncomeMeta').innerHTML = `<div>Dízimo (${data.tithe}%): ${money(plannedTithe())}</div><div>Segurança (${data.savePercent}%): ${money(plannedSafety())}</div>`;
   const sh = computeShopeeBreakdown();
@@ -991,22 +1057,25 @@ function render() {
     document.getElementById('shopeeRuleNote').textContent = `Faltam ${money(Math.max(0, 10 - sh.available))} para o repasse mínimo de R$ 10,00.`;
   }
   document.getElementById('shopeeAvailInput').value = sh.available ? sh.available.toFixed(2) : '';
-  const decEl = document.getElementById('shopeeDecInput');
-  if (decEl) decEl.value = (data.shopee.entries['2026-12'] ?? 0).toFixed(2);
-  document.getElementById('shopeeGrandTotal').textContent = `Acumulado: ${money(sh.totalEarned)}`;
-  document.getElementById('shopeeMonthlyBreakdown').innerHTML = sh.rows.length ? sh.rows.slice().reverse().map(r => {
+  const mInp = document.getElementById('shopeeMonthInput');
+  if (mInp && !mInp.value) mInp.value = monthKey();
+  const filledRows = sh.rows.filter(r => Number(r.total) > 0);
+  document.getElementById('shopeeGrandTotal').textContent = filledRows.length ? `Acumulado: ${money(sh.totalEarned)}` : 'Aguardando preenchimento';
+  document.getElementById('shopeeMonthlyBreakdown').innerHTML = filledRows.length ? filledRows.slice().reverse().map(r => {
     const badge = r.pending <= 0.001 ? '<span class="pill good">Liberado</span>' : '<span class="pill">Em entrega</span>';
-    return `<div class="entry" style="align-items:stretch"><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${monthLabel(r.month)}</b>${badge}</div><div class="income-grid" style="grid-template-columns:1fr 1fr;margin-top:7px;gap:7px"><div class="income-box" style="padding:8px 10px"><span>Comissão total</span><b>${money(r.total)}</b></div><div class="income-box" style="padding:8px 10px"><span>Pendente</span><b class="${r.pending <= 0.001 ? 'good' : ''}">${money(r.pending)}</b></div></div></div></div>`;
-  }).join('') : '<div class="empty">Nenhuma comissão lançada ainda.</div>';
+    return `<div class="entry" style="align-items:stretch"><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${monthLabel(r.month)}</b><div style="display:flex;gap:6px;align-items:center">${badge}<button class="ghost small" onclick="fillShopeeMonth('${r.month}')">Editar</button><button class="ghost small bad" onclick="removeShopeeMonth('${r.month}')">✕</button></div></div><div class="income-grid" style="grid-template-columns:1fr 1fr;margin-top:7px;gap:7px"><div class="income-box" style="padding:8px 10px"><span>Comissão total</span><b>${money(r.total)}</b></div><div class="income-box" style="padding:8px 10px"><span>Pendente</span><b class="${r.pending <= 0.001 ? 'good' : ''}">${money(r.pending)}</b></div></div></div></div>`;
+  }).join('') : '<div class="empty">Preencha um mês acima para gerar o relatório.</div>';
   const deps = [...(data.shopee.deposits || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   document.getElementById('shopeeDepositsHistory').innerHTML = deps.length ? deps.map(d => `<div class="entry"><div><b>Depósito ${monthLabel(d.month)}</b><div class="tiny">${fmtDate(d.date)} · ${esc(d.destLabel || 'Registrado')}</div></div><b class="good">+${money(d.amount)}</b></div>`).join('') : '<div class="empty">Nenhum depósito confirmado ainda.</div>';
 
+  // Lançamentos
   const q = (document.getElementById('txSearch')?.value || '').trim().toLowerCase();
   let charges = allCharges(m).sort((a, b) => b.date.localeCompare(a.date));
   if (q) charges = charges.filter(c => c.purchaseName.toLowerCase().includes(q) || labelOf(c.category).toLowerCase().includes(q));
   document.getElementById('transactions').innerHTML = charges.map(c => `<button class="secondary" style="display:flex;width:100%;justify-content:space-between;align-items:flex-start;text-align:left;margin:7px 0;padding:12px;gap:10px" onclick="showPurchase('${c.purchaseId}')"><span><b>${esc(c.purchaseName)}</b><br><span class="tiny">${fmtDate(c.purchaseDate)} · ${esc(labelOf(c.category))}</span></span><b style="white-space:nowrap">${money(c.amount)}</b></button>`).join('') || '<div class="empty">Nenhum gasto neste mês.</div>';
   document.getElementById('category').innerHTML = cats.map(c => `<option value="${c.id}">${esc(c.name)} (${money(catBudget(c, m) - spent(c.id, m))})</option>`).join('');
 
+  // Reservas
   const safetyBal = reserveBalance('principal'), natalBal = reserveBalance('natal');
   document.getElementById('reserveCards').innerHTML = `
     <div class="res-card"><div class="res-top"><div class="res-info"><div class="res-name">Fundo de segurança</div><div class="res-val">${money(safetyBal)}</div><div class="res-meta"><div>Aporte mensal: ${money(plannedSafety())}</div></div></div><button class="res-btn" onclick="openReserveModal('principal')">± Movimentar</button></div><div class="res-bar-wrap"><i class="res-bar-fill" style="width:${Math.min(100, Math.max(0, safetyBal / Math.max(1, plannedSafety() * 6) * 100))}%"></i></div></div>
@@ -1014,6 +1083,7 @@ function render() {
   const hist = [...data.moves, ...data.contributions].filter(x => ['principal', 'natal'].includes(x.to) || ['principal', 'natal'].includes(x.from)).sort((a, b) => b.month.localeCompare(a.month));
   document.getElementById('movesHistory').innerHTML = hist.map(x => `<div class="entry"><div><b>${esc(x.desc || 'Movimentação')}</b><div class="tiny">${x.month} · ${esc(labelOf(x.from))} → ${esc(labelOf(x.to))}</div></div><b class="${x.to === 'Retirada' ? 'bad' : 'good'}">${x.to === 'Retirada' ? '-' : '+'}${money(x.amount)}</b></div>`).join('') || '<div class="empty">Nenhuma movimentação ainda.</div>';
 
+  // Cartão & Configs
   const inv = invoiceMonths();
   document.getElementById('invoiceSummary').innerHTML = inv.map(x => `<div class="entry"><div><b>${monthLabel(x.month)}</b><div class="tiny">${x.count} parcela(s)</div></div><b>${money(x.total)}</b></div>`).join('') || '<div class="empty">Nenhuma fatura registrada.</div>';
   document.getElementById('creditPurchases').innerHTML = data.purchases.filter(p => p.payment === 'credit').map(p => `<button class="secondary" style="width:100%;text-align:left;margin:5px 0" onclick="showPurchase('${p.id}')"><b>${esc(p.name)}</b><br><span class="tiny">${p.parts}x de ${money(p.installment)} · total ${money(p.total)}</span></button>`).join('') || '<div class="empty">Nenhuma compra no crédito.</div>';
@@ -1030,9 +1100,22 @@ function saveShopeeAvailable() {
   if (val > maxAvail + 0.001) { alert(`Disponível maior que o saldo não depositado (${money(maxAvail)}).`); return; }
   data.shopee.available = val; persist();
 }
-function saveShopeeCurrentMonth() {
-  const amount = round2(Math.max(0, Number(document.getElementById('shopeeDecInput').value) || 0));
-  data.shopee.entries['2026-12'] = amount;
+function saveShopeeMonthEntry() {
+  const m = document.getElementById('shopeeMonthInput').value;
+  const amount = round2(Math.max(0, Number(document.getElementById('shopeeMonthValInput').value) || 0));
+  if (!m) return;
+  if (amount <= 0) delete data.shopee.entries[m];
+  else data.shopee.entries[m] = amount;
+  document.getElementById('shopeeMonthValInput').value = '';
+  persist();
+}
+function fillShopeeMonth(m) {
+  document.getElementById('shopeeMonthInput').value = m;
+  document.getElementById('shopeeMonthValInput').value = Number(data.shopee.entries[m] || 0).toFixed(2);
+  document.getElementById('shopeeMonthValInput').focus();
+}
+function removeShopeeMonth(m) {
+  delete data.shopee.entries[m];
   persist();
 }
 function openDepositModal() {
@@ -1067,6 +1150,7 @@ function showView(id) {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x.dataset.view === id));
   const menuBtn = document.getElementById('menuBtn'); menuBtn.textContent = id === 'settings' ? '✕' : '☰'; menuBtn.classList.toggle('is-open', id === 'settings');
   if (id === 'add') { document.getElementById('date').value = todayKey(); document.getElementById('firstDue').value = monthKey(); }
+  
   render();
 }
 function paymentChanged() { const cr = document.getElementById('payment').value === 'credit'; document.getElementById('installmentBox').classList.toggle('hidden', !cr); document.getElementById('firstDueBox').classList.toggle('hidden', !cr); updateInstallmentPreview(); }
@@ -1173,6 +1257,7 @@ function toggleWineTheme() { applyWineTheme(document.body.classList.contains('th
 applyWineTheme(localStorage.getItem(KEY + '_theme') || 'light');
 document.getElementById('date').value = todayKey();
 document.getElementById('firstDue').value = START_MONTH;
+
 render();
 </script>
 </body>

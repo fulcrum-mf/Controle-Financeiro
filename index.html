@@ -1015,6 +1015,25 @@ function currentMonthKey() { const now = new Date(); return now.getFullYear() + 
 const START_MONTH = currentMonthKey();
 let current = parseMonth(START_MONTH);
 let pendingClose = {}, activeReserveId = 'principal', currentView = 'home', pendingEditId = null, pendingDupId = null, pendingAdvanceId = null;
+
+function cleanupOrphanAdvanceMoves(targetData = data) {
+  const purchases = Array.isArray(targetData.purchases) ? targetData.purchases : [];
+  const moves = Array.isArray(targetData.moves) ? targetData.moves : [];
+  const purchaseIds = new Set(purchases.map(p => p.id));
+  const activeMoveIds = new Set(
+    purchases
+      .map(p => p.advanced?.moveId)
+      .filter(Boolean)
+  );
+  const before = moves.length;
+  targetData.moves = moves.filter(m => {
+    if (m.from !== 'Adiantamento') return true;
+    if (m.purchaseId) return purchaseIds.has(m.purchaseId) && activeMoveIds.has(m.id);
+    return activeMoveIds.has(m.id);
+  });
+  return before - targetData.moves.length;
+}
+
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
@@ -1023,7 +1042,12 @@ function load() {
     const shopee = x.shopee
       ? { entries: { ...(x.shopee.entries || {}) }, available: Number(x.shopee.available ?? 0), deposits: Array.isArray(x.shopee.deposits) ? x.shopee.deposits : [] }
       : structuredClone(defaultShopee);
-    return { ...structuredClone(defaults), ...x, reserves: { ...structuredClone(defaults.reserves), ...(x.reserves || {}) }, budgets: Array.isArray(x.budgets) && x.budgets.length ? x.budgets : structuredClone(defaults.budgets), shopee };
+    const loaded = { ...structuredClone(defaults), ...x, reserves: { ...structuredClone(defaults.reserves), ...(x.reserves || {}) }, budgets: Array.isArray(x.budgets) && x.budgets.length ? x.budgets : structuredClone(defaults.budgets), shopee };
+    const cleaned = cleanupOrphanAdvanceMoves(loaded);
+    if (cleaned > 0) {
+      try { localStorage.setItem(KEY, JSON.stringify(loaded)); } catch {}
+    }
+    return loaded;
   } catch (e) { return structuredClone(defaults); }
 }
 function persist(toastMsg = 'Salvo ✓', undoFn = null) {
@@ -1350,7 +1374,15 @@ function confirmAdvancePurchase() {
   p.advanced = { month: advMonth, paidAmount: paid, originalRemaining: remTotal, discount, moveId };
 
   if (moveId) {
-    data.moves.push({ id: moveId, from: 'Adiantamento', to: p.category, amount: discount, month: advMonth, desc: `Desconto adiantamento · ${p.name}` });
+    data.moves.push({
+      id: moveId,
+      purchaseId: p.id,
+      from: 'Adiantamento',
+      to: p.category,
+      amount: discount,
+      month: advMonth,
+      desc: `Desconto adiantamento · ${p.name}`
+    });
   }
 
   hideAdvanceModal();
@@ -1396,10 +1428,24 @@ function deletePurchase(id) {
   if (!confirm('Excluir este gasto?')) return;
   const idx = data.purchases.findIndex(p => p.id === id);
   const removed = idx >= 0 ? structuredClone(data.purchases[idx]) : null;
+  const removedMoves = removed
+    ? data.moves.filter(m =>
+        m.id === removed.advanced?.moveId ||
+        (m.from === 'Adiantamento' && m.purchaseId === id)
+      )
+    : [];
+
   data.purchases = data.purchases.filter(p => p.id !== id);
+  if (removedMoves.length) {
+    const moveIds = new Set(removedMoves.map(m => m.id));
+    data.moves = data.moves.filter(m => !moveIds.has(m.id));
+  }
+  cleanupOrphanAdvanceMoves(data);
+
   closeModal();
   persist('Gasto excluído ✓', removed ? () => {
     data.purchases.splice(Math.min(idx, data.purchases.length), 0, removed);
+    if (removedMoves.length) data.moves.push(...removedMoves);
     persist('Exclusão desfeita ✓');
   } : null);
 }
@@ -1486,7 +1532,7 @@ function saveSettings() {
   persist('Configurações salvas ✓');
 }
 function exportData() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = 'backup-meu-controle-financeiro.json'; a.click(); }
-function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const x = JSON.parse(r.result); data = { ...structuredClone(defaults), ...x, shopee: x.shopee || structuredClone(defaultShopee) }; persist(); } catch { alert('Arquivo inválido.'); } }; r.readAsText(f); }
+function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const x = JSON.parse(r.result); data = { ...structuredClone(defaults), ...x, shopee: x.shopee || structuredClone(defaultShopee) }; cleanupOrphanAdvanceMoves(data); persist(); } catch { alert('Arquivo inválido.'); } }; r.readAsText(f); }
 function resetData() { if (confirm('Apagar todos os dados?')) { data = structuredClone(defaults); persist(); } }
 function applyWineTheme(mode) { const dark = mode === 'dark'; document.body.classList.toggle('theme-wine-dark', dark); try { localStorage.setItem(KEY + '_theme', mode); } catch {} }
 function toggleWineTheme() { applyWineTheme(document.body.classList.contains('theme-wine-dark') ? 'light' : 'dark'); }

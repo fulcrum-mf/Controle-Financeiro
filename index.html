@@ -86,10 +86,6 @@ body.theme-wine-dark select:focus {
   background: #1f1016;
   border-color: var(--accent);
 }
-body.theme-wine-dark input:focus,
-body.theme-wine-dark select:focus {
-  background: #221319;
-}
 body.theme-wine-dark .modalback {
   background: rgba(8, 4, 6, 0.72);
 }
@@ -489,6 +485,23 @@ body.theme-wine-dark .btn-undo-hist {
 .backupbar { font-size: 11px; color: var(--muted); text-align: center; padding: 8px 4px; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
 @media(max-width: 420px) {
   .hero-stats { grid-template-columns: 1fr 1fr; }
   .hero-stats .hero-stat:last-child { grid-column: 1 / -1; }
@@ -594,23 +607,6 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Campos inline simplificados da Shopee */
-.shopee-edit-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 8px;
-}
-.shopee-edit-row label {
-  margin: 0 0 4px;
-  font-size: 11px;
-}
-.shopee-edit-row input {
-  padding: 10px 11px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
 .toast {
   position: fixed;
   top: 16px;
@@ -808,7 +804,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
     <div class="viewtitle">Cartão e parcelas</div>
     <div class="card"><div class="sectiontitle">Faturas por mês</div><div id="invoiceSummary"></div></div>
     <div class="card"><div class="sectiontitle">Compras no crédito</div><div id="creditPurchases"></div></div>
-    <div class="notice">As parcelas já entram automaticamente no limite da categoria em cada mês da fatura.</div>
+    <div class="notice">As parcelas já entram automaticamente no limite da categoria em cada mês da fatura. Ao adiantar, você pode quitar o saldo restante com desconto.</div>
   </section>
 
   <!-- RESERVAS -->
@@ -937,6 +933,23 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   </div>
 </div>
 
+<div class="modalback" id="advanceModal" style="z-index:46" onclick="if(event.target===this)hideAdvanceModal()">
+  <div class="modal">
+    <div class="modalhead"><span>Adiantar parcelas</span><button class="x" onclick="hideAdvanceModal()">✕</button></div>
+    <div class="tiny" id="advSummary" style="margin-bottom:8px"></div>
+    <label>Mês do pagamento / adiantamento</label>
+    <input id="advMonth" type="month" onchange="updateAdvancePreview()">
+    <label>Valor final pago com desconto (R$)</label>
+    <input id="advPaidValue" type="number" min="0" step="0.01" inputmode="decimal" oninput="updateAdvancePreview()">
+    <label class="check-row">
+      <input id="advApplyDiscount" type="checkbox" checked onchange="updateAdvancePreview()">
+      <span>Abater desconto no orçamento da categoria no mês escolhido</span>
+    </label>
+    <div class="tiny" id="advPreview" style="margin-top:10px"></div>
+    <button class="primary" onclick="confirmAdvancePurchase()">Confirmar adiantamento</button>
+  </div>
+</div>
+
 <div class="modalback" id="dupModal" style="z-index:40" onclick="if(event.target===this)hideDupModal()">
   <div class="modal">
     <div class="modalhead"><span>Repetir gasto</span><button class="x" onclick="hideDupModal()">✕</button></div>
@@ -978,7 +991,6 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 
 <script>
 const KEY = 'meuControleFinanceiro_v6_vinho';
-const START_MONTH = '2026-12';
 const defaultShopee = {
   entries: {},
   available: 0,
@@ -996,10 +1008,13 @@ const defaults = {
   shopee: defaultShopee
 };
 let data = load();
-let current = parseMonth(START_MONTH);
-let pendingClose = {}, activeReserveId = 'principal', currentView = 'home', pendingEditId = null, pendingDupId = null;
 const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
 function parseMonth(m) { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1); }
+function todayKey() { const now = new Date(); return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0'); }
+function currentMonthKey() { const now = new Date(); return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'); }
+const START_MONTH = currentMonthKey();
+let current = parseMonth(START_MONTH);
+let pendingClose = {}, activeReserveId = 'principal', currentView = 'home', pendingEditId = null, pendingDupId = null, pendingAdvanceId = null;
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
@@ -1025,14 +1040,13 @@ function persist(toastMsg = 'Salvo ✓', undoFn = null) {
 }
 const money = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const monthKey = (d = current) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-function todayKey() { const now = new Date(); return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0'); }
 function prevMonthKey(m) { const [y, mo] = m.split('-').map(Number); return monthKey(new Date(y, mo - 2, 1)); }
 const monthName = () => current.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 function monthLabel(m) { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); }
 const ym = s => String(s).slice(0, 7);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtDate = s => s ? s.split('-').reverse().join('/') : '—';
-const allCharges = m => data.purchases.flatMap(p => p.charges.filter(c => c.month === m).map(c => ({ ...c, purchaseId: p.id, purchaseName: p.name, category: p.category, payment: p.payment, purchaseDate: p.date, parts: p.parts, total: p.total })));
+const allCharges = m => data.purchases.flatMap(p => (p.charges || []).filter(c => c.month === m).map(c => ({ ...c, purchaseId: p.id, purchaseName: p.name, category: p.category, payment: p.payment, purchaseDate: p.date, parts: p.parts, total: p.total })));
 const spent = (cat, m) => allCharges(m).filter(c => c.category === cat).reduce((s, c) => s + c.amount, 0);
 const openingCarry = (cat, m) => Number(data.closed?.[prevMonthKey(m)]?.[cat]?.carry || 0);
 const movedIn = (id, m) => data.moves.filter(x => x.to === id && x.month === m).reduce((s, x) => s + x.amount, 0);
@@ -1045,6 +1059,7 @@ function labelOf(id) {
   if (id === 'Renda') return 'Renda';
   if (id === 'Shopee') return 'Comissão Shopee';
   if (id === 'Retirada') return 'Retirada';
+  if (id === 'Adiantamento') return 'Adiantamento';
   return (data.budgets.find(c => c.id === id) || {}).name || 'Categoria removida';
 }
 const paymentLabel = p => p.payment === 'credit' ? (p.parts > 1 ? 'Cartão · ' + p.parts + 'x' : 'Cartão · à vista') : 'À vista / débito';
@@ -1148,7 +1163,15 @@ function render() {
   // Cartão & Configs
   const inv = invoiceMonths();
   document.getElementById('invoiceSummary').innerHTML = inv.map(x => `<div class="entry"><div><b>${monthLabel(x.month)}</b><div class="tiny">${x.count} parcela(s)</div></div><b>${money(x.total)}</b></div>`).join('') || '<div class="empty">Nenhuma fatura registrada.</div>';
-  document.getElementById('creditPurchases').innerHTML = data.purchases.filter(p => p.payment === 'credit').map(p => `<button class="secondary" style="width:100%;text-align:left;margin:5px 0" onclick="showPurchase('${p.id}')"><b>${esc(p.name)}</b><br><span class="tiny">${p.parts}x de ${money(p.installment)} · total ${money(p.total)}</span></button>`).join('') || '<div class="empty">Nenhuma compra no crédito.</div>';
+  const creditList = data.purchases.filter(p => p.payment === 'credit');
+  document.getElementById('creditPurchases').innerHTML = creditList.map(p => {
+    const remCharges = (p.charges || []).filter(c => !c.paid);
+    const remTotal = round2(remCharges.reduce((s, c) => s + c.amount, 0));
+    const statusText = p.advanced
+      ? `Adiantado em ${monthLabel(p.advanced.month)} · pago ${money(p.advanced.paidAmount)}${p.advanced.discount > 0 ? ` (desc. ${money(p.advanced.discount)})` : ''}`
+      : `${p.parts}x de ${money(p.installment)} · total ${money(p.total)}${remCharges.length > 1 ? ` · restam ${remCharges.length} (${money(remTotal)})` : ''}`;
+    return `<button class="secondary" style="width:100%;text-align:left;margin:5px 0" onclick="showPurchase('${p.id}')"><b>${esc(p.name)}</b> ${p.advanced ? '<span class="pill good">Quitado</span>' : ''}<br><span class="tiny">${statusText}</span></button>`;
+  }).join('') || '<div class="empty">Nenhuma compra no crédito.</div>';
   document.getElementById('income').value = data.income; document.getElementById('tithe').value = data.tithe;
   document.getElementById('savePercent').value = data.savePercent; document.getElementById('natalPlan').value = data.natalPlan ?? 100;
   document.getElementById('planPreview').textContent = `Dízimo: ${money(plannedTithe())} · Segurança: ${money(plannedSafety())}`;
@@ -1196,15 +1219,6 @@ function saveShopeeMonthEntry() {
   document.getElementById('shopeeMonthValInput').value = '';
   persist('Comissão do mês salva ✓');
 }
-function fillShopeeMonth(m) {
-  document.getElementById('shopeeMonthInput').value = m;
-  document.getElementById('shopeeMonthValInput').value = Number(data.shopee.entries[m] || 0).toFixed(2);
-  document.getElementById('shopeeMonthValInput').focus();
-}
-function removeShopeeMonth(m) {
-  delete data.shopee.entries[m];
-  persist();
-}
 function openDepositModal() {
   const sh = computeShopeeBreakdown();
   if (sh.available <= 0) return;
@@ -1244,7 +1258,7 @@ function confirmShopeeDeposit() {
 }
 function invoiceMonths() {
   const map = {};
-  data.purchases.filter(p => p.payment === 'credit').forEach(p => p.charges.forEach(c => { map[c.month] ??= { month: c.month, total: 0, count: 0 }; map[c.month].total += c.amount; map[c.month].count++; }));
+  data.purchases.filter(p => p.payment === 'credit').forEach(p => (p.charges || []).forEach(c => { map[c.month] ??= { month: c.month, total: 0, count: 0 }; map[c.month].total += c.amount; map[c.month].count++; }));
   return Object.values(map).sort((a, b) => a.month.localeCompare(b.month));
 }
 function shiftMonth(n) { current.setMonth(current.getMonth() + n); const m = monthKey(), today = todayKey(); if (document.getElementById('date')) document.getElementById('date').value = today.startsWith(m + '-') ? today : m + '-01'; if (document.getElementById('firstDue')) document.getElementById('firstDue').value = m; render(); }
@@ -1268,20 +1282,89 @@ function addPurchase() {
   const n = payment === 'credit' ? Math.max(1, Math.min(48, Number(document.getElementById('installments').value) || 1)) : 1, first = payment === 'credit' ? document.getElementById('firstDue').value : ym(date);
   if (!name || !total || total <= 0 || !date || !category || !first) return;
   const base = Math.floor(total / n * 100) / 100, charges = [], [yy, mm] = first.split('-').map(Number);
-  for (let i = 0; i < n; i++) { const month = monthKey(new Date(yy, mm - 1 + i, 1)); charges.push({ month, amount: i === n - 1 ? round2(total - base * (n - 1)) : base, number: i + 1, date: month + '-01' }); }
+  for (let i = 0; i < n; i++) { const month = monthKey(new Date(yy, mm - 1 + i, 1)); charges.push({ month, amount: i === n - 1 ? round2(total - base * (n - 1)) : base, number: i + 1, date: month + '-01', paid: false }); }
   data.purchases.push({ id: crypto.randomUUID(), name, total, date, category, payment, parts: n, installment: base, charges });
   document.getElementById('desc').value = ''; document.getElementById('totalValue').value = ''; document.getElementById('installments').value = 1; persist('Gasto salvo ✓');
 }
 function showPurchase(id) {
   const p = data.purchases.find(x => x.id === id); if (!p) return;
+  const canAdvance = (p.charges || []).some(c => !c.paid) && ((p.charges || []).length > 1 || p.payment === 'credit');
+  const advInfo = p.advanced
+    ? `<div class="detailrow"><span>Adiantamento</span><b>${monthLabel(p.advanced.month)} · pago ${money(p.advanced.paidAmount)}${p.advanced.discount > 0 ? ` (desc. ${money(p.advanced.discount)})` : ''}</b></div>`
+    : '';
   document.getElementById('detailTitle').textContent = p.name;
   document.getElementById('detailBody').innerHTML =
-    `<div class="detailrow"><span>Total</span><b>${money(p.total)}</b></div><div class="detailrow"><span>Data</span><b>${fmtDate(p.date)}</b></div><div class="detailrow"><span>Categoria</span><b>${esc(labelOf(p.category))}</b></div><div class="detailrow"><span>Pagamento</span><b>${paymentLabel(p)}</b></div>
+    `<div class="detailrow"><span>Total</span><b>${money(p.total)}</b></div><div class="detailrow"><span>Data</span><b>${fmtDate(p.date)}</b></div><div class="detailrow"><span>Categoria</span><b>${esc(labelOf(p.category))}</b></div><div class="detailrow"><span>Pagamento</span><b>${paymentLabel(p)}</b></div>${advInfo}
      <div class="inline-actions"><button class="secondary" onclick="openEditPurchase('${p.id}')">Editar gasto</button><button class="secondary" onclick="duplicatePurchase('${p.id}')">Repetir gasto</button></div>
+     ${canAdvance ? `<button style="width:100%;margin-top:8px" onclick="openAdvancePurchase('${p.id}')">Adiantar parcelas (com desconto)</button>` : ''}
      <button class="danger" style="width:100%;margin-top:8px" onclick="deletePurchase('${p.id}')">Excluir gasto</button>`;
   document.getElementById('detailModal').classList.add('show');
 }
 function closeModal() { document.getElementById('detailModal').classList.remove('show'); }
+function openAdvancePurchase(id) {
+  const p = data.purchases.find(x => x.id === id); if (!p) return;
+  const unpaid = (p.charges || []).filter(c => !c.paid);
+  if (!unpaid.length) return;
+  const remTotal = round2(unpaid.reduce((s, c) => s + c.amount, 0));
+  pendingAdvanceId = id;
+  document.getElementById('advSummary').textContent = `${p.name} · ${unpaid.length} parcela(s) pendente(s) somando ${money(remTotal)}.`;
+  document.getElementById('advMonth').value = monthKey();
+  document.getElementById('advPaidValue').value = remTotal.toFixed(2);
+  document.getElementById('advApplyDiscount').checked = true;
+  closeModal();
+  document.getElementById('advanceModal').classList.add('show');
+  updateAdvancePreview();
+}
+function hideAdvanceModal() { pendingAdvanceId = null; document.getElementById('advanceModal').classList.remove('show'); }
+function updateAdvancePreview() {
+  const p = data.purchases.find(x => x.id === pendingAdvanceId); if (!p) return;
+  const unpaid = (p.charges || []).filter(c => !c.paid);
+  const remTotal = round2(unpaid.reduce((s, c) => s + c.amount, 0));
+  const paid = round2(Math.max(0, Number(document.getElementById('advPaidValue').value) || 0));
+  const discount = round2(Math.max(0, remTotal - paid));
+  const applyDisc = document.getElementById('advApplyDiscount').checked;
+  const advMonth = document.getElementById('advMonth').value || monthKey();
+  document.getElementById('advPreview').textContent = applyDisc && discount > 0
+    ? `Desconto de ${money(discount)} será creditado em ${esc(labelOf(p.category))} em ${monthLabel(advMonth)}.`
+    : `Desconto economizado: ${money(discount)} (sem alterar o orçamento da categoria).`;
+}
+function confirmAdvancePurchase() {
+  const p = data.purchases.find(x => x.id === pendingAdvanceId); if (!p) return;
+  const unpaid = (p.charges || []).filter(c => !c.paid);
+  if (!unpaid.length) return;
+  const remTotal = round2(unpaid.reduce((s, c) => s + c.amount, 0));
+  const paid = round2(Math.max(0, Number(document.getElementById('advPaidValue').value) || 0));
+  const advMonth = document.getElementById('advMonth').value || monthKey();
+  const applyDisc = document.getElementById('advApplyDiscount').checked;
+  const discount = round2(Math.max(0, remTotal - paid));
+
+  const prevCharges = structuredClone(p.charges || []);
+  const prevAdvanced = p.advanced ? structuredClone(p.advanced) : null;
+  const moveId = (applyDisc && discount > 0) ? crypto.randomUUID() : null;
+
+  const keptPaid = (p.charges || []).filter(c => c.paid);
+  p.charges = [
+    ...keptPaid,
+    { month: advMonth, amount: paid, number: keptPaid.length + 1, date: advMonth + '-01', paid: true, advanced: true }
+  ];
+  p.advanced = { month: advMonth, paidAmount: paid, originalRemaining: remTotal, discount, moveId };
+
+  if (moveId) {
+    data.moves.push({ id: moveId, from: 'Adiantamento', to: p.category, amount: discount, month: advMonth, desc: `Desconto adiantamento · ${p.name}` });
+  }
+
+  hideAdvanceModal();
+  persist('Parcelas adiantadas ✓', () => {
+    const target = data.purchases.find(x => x.id === p.id);
+    if (target) {
+      target.charges = prevCharges;
+      if (prevAdvanced) target.advanced = prevAdvanced;
+      else delete target.advanced;
+    }
+    if (moveId) data.moves = data.moves.filter(x => x.id !== moveId);
+    persist('Adiantamento desfeito ✓');
+  });
+}
 function openEditPurchase(id) {
   const p = data.purchases.find(x => x.id === id); if (!p) return;
   pendingEditId = id; document.getElementById('editDesc').value = p.name; document.getElementById('editTotal').value = p.total; document.getElementById('editDate').value = p.date;
@@ -1295,7 +1378,7 @@ function confirmEditPurchase() {
   if (!name || !total || total <= 0 || !date || !category) return;
   const n = Math.max(1, p.parts || 1), base = Math.floor(total / n * 100) / 100;
   const months = p.charges?.length === n ? p.charges.map(c => c.month) : Array.from({ length: n }, (_, i) => { const [yy, mm] = ym(date).split('-').map(Number); return monthKey(new Date(yy, mm - 1 + i, 1)); });
-  Object.assign(p, { name, total, date, category, installment: base, charges: months.map((month, i) => ({ month, amount: i === n - 1 ? round2(total - base * (n - 1)) : base, number: i + 1, date: i === 0 ? date : month + '-01' })) });
+  Object.assign(p, { name, total, date, category, installment: base, charges: months.map((month, i) => ({ month, amount: i === n - 1 ? round2(total - base * (n - 1)) : base, number: i + 1, date: i === 0 ? date : month + '-01', paid: Boolean(p.charges?.[i]?.paid) })) });
   hideEditModal(); persist('Gasto atualizado ✓');
 }
 function duplicatePurchase(id) { const p = data.purchases.find(x => x.id === id); if (!p) return; pendingDupId = id; document.getElementById('dupSummary').textContent = `${p.name} · ${money(p.total)}`; document.getElementById('dupDate').value = monthKey() + '-01'; closeModal(); document.getElementById('dupModal').classList.add('show'); }
@@ -1303,8 +1386,10 @@ function hideDupModal() { pendingDupId = null; document.getElementById('dupModal
 function confirmDuplicatePurchase() {
   const p = data.purchases.find(x => x.id === pendingDupId), chosenDate = document.getElementById('dupDate').value; if (!p || !chosenDate) return;
   const chosenMonth = ym(chosenDate), base = Math.floor(p.total / p.parts * 100) / 100, charges = [], [yy, mm] = chosenMonth.split('-').map(Number);
-  for (let i = 0; i < p.parts; i++) { const month = monthKey(new Date(yy, mm - 1 + i, 1)); charges.push({ month, amount: i === p.parts - 1 ? round2(p.total - base * (p.parts - 1)) : base, number: i + 1, date: i === 0 ? chosenDate : month + '-01' }); }
-  data.purchases.push({ ...structuredClone(p), id: crypto.randomUUID(), date: chosenDate, charges });
+  for (let i = 0; i < p.parts; i++) { const month = monthKey(new Date(yy, mm - 1 + i, 1)); charges.push({ month, amount: i === p.parts - 1 ? round2(p.total - base * (p.parts - 1)) : base, number: i + 1, date: i === 0 ? chosenDate : month + '-01', paid: false }); }
+  const copy = { ...structuredClone(p), id: crypto.randomUUID(), date: chosenDate, charges };
+  delete copy.advanced;
+  data.purchases.push(copy);
   hideDupModal(); persist('Gasto repetido ✓');
 }
 function deletePurchase(id) {

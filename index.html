@@ -706,7 +706,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
         <div class="res-info">
           <div class="res-name">Bolsa Estágio</div>
           <div class="res-type">Renda fixa</div>
-          <div class="res-val" id="fixedIncomeVal">R$ 835,00</div>
+          <div class="res-val" id="fixedIncomeVal">R$ 0,00</div>
           <div class="res-meta" id="fixedIncomeMeta"></div>
         </div>
         <button class="res-btn" onclick="showView('settings')">Editar</button>
@@ -729,7 +729,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
       </div>
 
       <div style="margin-top:6px">
-        <label>Disponível agora (R$)</label>
+        <label>Disponível agora (estimado bruto, R$)</label>
         <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center">
           <input id="shopeeAvailInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
           <button class="icon-sm" onclick="saveShopeeAvailable()">Salvar</button>
@@ -835,6 +835,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
     </div>
     <div class="card">
       <div class="sectiontitle">Renda e planejamento</div>
+      <label>Início da renda fixa e orçamento base</label><input id="incomeStartMonth" type="month">
       <label>Renda mensal fixa — Bolsa Estágio (R$)</label><input id="income" type="number" step="0.01">
       <label>Dízimo (%)</label><input id="tithe" type="number" min="0" max="100" step="0.1">
       <label>Fundo de segurança (% do restante)</label><input id="savePercent" type="number" min="0" max="100" step="0.1">
@@ -913,10 +914,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   <div class="modal">
     <div class="modalhead"><span>Confirmar depósito Shopee</span><button class="x" onclick="hideDepositModal()">✕</button></div>
     <div class="tiny" id="depModalNote" style="margin-bottom:8px"></div>
-    <label>Valor depositado (R$)</label><input id="depAmount" type="number" min="0.01" step="0.01" inputmode="decimal">
+    <label>Valor líquido depositado (R$)</label>
+    <input id="depAmount" type="number" min="0.01" step="0.01" inputmode="decimal">
     <label>Mês do depósito</label><input id="depMonth" type="month">
     <label>Para onde vai esse dinheiro? (camada extra)</label>
     <select id="depDest"></select>
+    <div class="tiny" style="margin-top:8px">Ao confirmar, o disponível bruto atual da Shopee é zerado por completo.</div>
     <button class="primary" onclick="confirmShopeeDeposit()">Confirmar recebimento</button>
   </div>
 </div>
@@ -997,7 +1000,7 @@ const defaultShopee = {
   deposits: []
 };
 const defaults = {
-  income: 835, tithe: 10, savePercent: 50, natalPlan: 100,
+  income: 835, incomeStartMonth: '2027-03', tithe: 10, savePercent: 50, natalPlan: 100,
   budgets: [
     { id: 'roupas', name: 'Estilo & Cuidados', amount: 150 },
     { id: 'sup', name: 'Compras & Mimos', amount: 60 },
@@ -1075,7 +1078,10 @@ const spent = (cat, m) => allCharges(m).filter(c => c.category === cat).reduce((
 const openingCarry = (cat, m) => Number(data.closed?.[prevMonthKey(m)]?.[cat]?.carry || 0);
 const movedIn = (id, m) => data.moves.filter(x => x.to === id && x.month === m).reduce((s, x) => s + x.amount, 0);
 const movedOut = (id, m) => data.moves.filter(x => x.from === id && x.month === m).reduce((s, x) => s + x.amount, 0);
-const catBudget = (c, m) => Number(c.amount) + openingCarry(c.id, m) + movedIn(c.id, m) - movedOut(c.id, m);
+const incomeStartMonth = () => data.incomeStartMonth || '2027-03';
+const fixedIncomeForMonth = m => m < incomeStartMonth() ? 0 : Number(data.income || 0);
+const baseCategoryAmountForMonth = (c, m) => m < incomeStartMonth() ? 0 : Number(c.amount || 0);
+const catBudget = (c, m) => baseCategoryAmountForMonth(c, m) + openingCarry(c.id, m) + movedIn(c.id, m) - movedOut(c.id, m);
 const reserveBalance = id => Number(data.reserves[id] || 0) + data.moves.filter(x => x.to === id).reduce((s, x) => s + x.amount, 0) - data.moves.filter(x => x.from === id).reduce((s, x) => s + x.amount, 0) + data.contributions.filter(x => x.to === id).reduce((s, x) => s + x.amount, 0);
 function labelOf(id) {
   if (id === 'principal') return 'Fundo de segurança';
@@ -1087,8 +1093,10 @@ function labelOf(id) {
   return (data.budgets.find(c => c.id === id) || {}).name || 'Categoria removida';
 }
 const paymentLabel = p => p.payment === 'credit' ? (p.parts > 1 ? 'Cartão · ' + p.parts + 'x' : 'Cartão · à vista') : 'À vista / débito';
-const plannedTithe = () => round2(data.income * (data.tithe / 100));
-const plannedSafety = () => round2(Math.max(0, data.income - plannedTithe()) * (data.savePercent / 100));
+const plannedTitheForIncome = inc => round2(inc * (data.tithe / 100));
+const plannedSafetyForIncome = inc => round2(Math.max(0, inc - plannedTitheForIncome(inc)) * (data.savePercent / 100));
+const plannedTithe = () => plannedTitheForIncome(data.income);
+const plannedSafety = () => plannedSafetyForIncome(data.income);
 
 function computeShopeeBreakdown() {
   const entries = data.shopee.entries || {};
@@ -1096,7 +1104,8 @@ function computeShopeeBreakdown() {
   const totalEarned = round2(months.reduce((s, m) => s + Number(entries[m] || 0), 0));
   const totalDeposited = round2((data.shopee.deposits || []).reduce((s, d) => s + Number(d.amount || 0), 0));
   const available = round2(Math.max(0, Number(data.shopee.available || 0)));
-  let remainingReleased = round2(totalDeposited + available);
+  const totalGrossCleared = round2((data.shopee.deposits || []).reduce((s, d) => s + Number(d.grossCleared ?? d.amount ?? 0), 0));
+  let remainingReleased = round2(totalGrossCleared + available);
   const rows = months.map(m => {
     const total = round2(Number(entries[m] || 0));
     const released = round2(Math.min(total, Math.max(0, remainingReleased)));
@@ -1104,12 +1113,13 @@ function computeShopeeBreakdown() {
     const pending = round2(Math.max(0, total - released));
     return { month: m, total, released, pending };
   });
-  const totalPending = round2(Math.max(0, totalEarned - totalDeposited - available));
+  const totalPending = round2(Math.max(0, totalEarned - totalGrossCleared - available));
   return { rows, totalEarned, totalDeposited, available, totalPending };
 }
 
 function render() {
   const m = monthKey(), cats = data.budgets;
+  const monthIncome = fixedIncomeForMonth(m);
   const totalBudget = cats.reduce((s, c) => s + catBudget(c, m), 0);
   const totalSpent = allCharges(m).reduce((s, c) => s + c.amount, 0);
   const free = totalBudget - totalSpent;
@@ -1117,7 +1127,7 @@ function render() {
   const addMonthEl = document.getElementById('addMonthLabel');
   if (addMonthEl) addMonthEl.textContent = monthName();
   document.getElementById('freeTotal').textContent = money(free);
-  document.getElementById('incomeStat').textContent = money(data.income);
+  document.getElementById('incomeStat').textContent = money(monthIncome);
   document.getElementById('spentStat').textContent = money(totalSpent);
   document.getElementById('budgetStat').textContent = money(totalBudget);
   document.getElementById('categories').innerHTML = cats.length ? cats.map(c => {
@@ -1127,20 +1137,23 @@ function render() {
     return `<div class="cat"><div class="cathead"><div class="catname">${esc(c.name)} ${shopeeBoost > 0 ? `<span class="pill good" title="Reforço Shopee no mês">+${money(shopeeBoost)} Shopee</span>` : ''}</div><div class="money ${left < 0 ? 'bad' : ''}">${money(left)}</div></div><div class="bar"><i class="${left < 0 ? 'over' : ''}" style="width:${p}%"></i></div><div class="small muted">Orçamento ${money(b)}${carry !== 0 ? ` · ant. ${money(carry)}` : ''}${shopeeBoost > 0 ? ` · Shopee +${money(shopeeBoost)}` : ''} · gasto ${money(s)} ${left < 0 ? '<span class="pill red">Estourou</span>' : ''}</div></div>`;
   }).join('') : '<div class="empty">Nenhuma categoria cadastrada.</div>';
   const over = cats.filter(c => catBudget(c, m) - spent(c.id, m) < 0);
-  document.getElementById('titheQuick').textContent = money(plannedTithe());
-  document.getElementById('safetyQuick').textContent = money(plannedSafety());
+  document.getElementById('titheQuick').textContent = money(plannedTitheForIncome(monthIncome));
+  document.getElementById('safetyQuick').textContent = money(plannedSafetyForIncome(monthIncome));
   document.getElementById('cardCommittedQuick').textContent = money(allCharges(m).filter(c => c.payment === 'credit').reduce((s, c) => s + c.amount, 0));
   const isClosed = Boolean(data.closed[m]);
+  const startNote = m < incomeStartMonth() ? ` <span class="tiny">· Renda fixa inicia em ${monthLabel(incomeStartMonth())}</span>` : '';
   document.getElementById('monthStatus').innerHTML = over.length
     ? `<div class="bad"><b>${over.length} categoria(s) acima do limite.${isClosed ? ' <span class="pill">Fechado</span>' : ''}</b></div>`
-    : `<div class="good"><b>Tudo dentro do limite.${isClosed ? ' <span class="pill">Fechado</span>' : ''}</b></div><div class="small muted">Sobra disponível: ${money(Math.max(0, free))}.</div>`;
+    : `<div class="good"><b>Tudo dentro do limite.${isClosed ? ' <span class="pill">Fechado</span>' : ''}</b>${startNote}</div><div class="small muted">Sobra disponível: ${money(Math.max(0, free))}.</div>`;
   document.getElementById('closeBtnWrap').innerHTML = isClosed
     ? `<button class="secondary" style="width:100%" onclick="undoClose()">Desfazer fechamento deste mês</button>`
     : `<button style="width:100%" onclick="openClose()">Fechar mês e destinar sobras</button>`;
 
   // Rendas
-  document.getElementById('fixedIncomeVal').textContent = money(data.income);
-  document.getElementById('fixedIncomeMeta').innerHTML = `<div>Dízimo (${data.tithe}%): ${money(plannedTithe())}</div><div>Segurança (${data.savePercent}%): ${money(plannedSafety())}</div>`;
+  document.getElementById('fixedIncomeVal').textContent = money(monthIncome);
+  document.getElementById('fixedIncomeMeta').innerHTML = m < incomeStartMonth()
+    ? `<div>Inicia em ${monthLabel(incomeStartMonth())} (prevista: ${money(data.income)})</div><div>Neste mês, orçamento base depende da Shopee</div>`
+    : `<div>Dízimo (${data.tithe}%): ${money(plannedTitheForIncome(monthIncome))}</div><div>Segurança (${data.savePercent}%): ${money(plannedSafetyForIncome(monthIncome))}</div>`;
   const sh = computeShopeeBreakdown();
   document.getElementById('shopeeAvailStat').textContent = money(sh.available);
   document.getElementById('shopeePendStat').textContent = money(sh.totalPending);
@@ -1160,7 +1173,10 @@ function render() {
   if (mInp && !mInp.value) mInp.value = monthKey();
 
   const deps = [...(data.shopee.deposits || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  document.getElementById('shopeeDepositsHistory').innerHTML = deps.length ? deps.map(d => `<div class="entry"><div><b>Depósito ${monthLabel(d.month)}</b><div class="tiny">${fmtDate(d.date)} · ${esc(d.destLabel || 'Registrado')}</div></div><b class="good">+${money(d.amount)}</b></div>`).join('') : '<div class="empty">Nenhum depósito confirmado ainda.</div>';
+  document.getElementById('shopeeDepositsHistory').innerHTML = deps.length ? deps.map(d => {
+    const taxNote = (d.grossCleared && d.taxDiff > 0) ? ` · bruto zerado ${money(d.grossCleared)} · desc. ${money(d.taxDiff)}` : '';
+    return `<div class="entry"><div><b>Depósito ${monthLabel(d.month)}</b><div class="tiny">${fmtDate(d.date)} · ${esc(d.destLabel || 'Registrado')}${taxNote}</div></div><b class="good">+${money(d.amount)}</b></div>`;
+  }).join('') : '<div class="empty">Nenhum depósito confirmado ainda.</div>';
 
   // Lançamentos
   const q = (document.getElementById('txSearch')?.value || '').trim().toLowerCase();
@@ -1196,6 +1212,7 @@ function render() {
       : `${p.parts}x de ${money(p.installment)} · total ${money(p.total)}${remCharges.length > 1 ? ` · restam ${remCharges.length} (${money(remTotal)})` : ''}`;
     return `<button class="secondary" style="width:100%;text-align:left;margin:5px 0" onclick="showPurchase('${p.id}')"><b>${esc(p.name)}</b> ${p.advanced ? '<span class="pill good">Quitado</span>' : ''}<br><span class="tiny">${statusText}</span></button>`;
   }).join('') || '<div class="empty">Nenhuma compra no crédito.</div>';
+  document.getElementById('incomeStartMonth').value = incomeStartMonth();
   document.getElementById('income').value = data.income; document.getElementById('tithe').value = data.tithe;
   document.getElementById('savePercent').value = data.savePercent; document.getElementById('natalPlan').value = data.natalPlan ?? 100;
   document.getElementById('planPreview').textContent = `Dízimo: ${money(plannedTithe())} · Segurança: ${money(plannedSafety())}`;
@@ -1256,29 +1273,31 @@ function openDepositModal() {
   `;
   document.getElementById('depAmount').value = sh.available.toFixed(2);
   document.getElementById('depMonth').value = monthKey();
-  document.getElementById('depModalNote').textContent = `Disponível hoje: ${money(sh.available)}.`;
+  document.getElementById('depModalNote').textContent = `Disponível bruto hoje: ${money(sh.available)}. Informe o líquido que caiu na conta.`;
   document.getElementById('depositModal').classList.add('show');
 }
 function hideDepositModal() { document.getElementById('depositModal').classList.remove('show'); }
 function confirmShopeeDeposit() {
   const amount = round2(Number(document.getElementById('depAmount').value) || 0);
   const depMonth = document.getElementById('depMonth').value || monthKey(), dest = document.getElementById('depDest').value;
-  if (amount <= 0 || amount > data.shopee.available + 0.001) return;
+  if (amount <= 0) return;
+  const grossCleared = round2(Math.max(0, Number(data.shopee.available || 0)));
+  const taxDiff = round2(Math.max(0, grossCleared - amount));
   let destLabel = 'Registrado como depositado';
   if (dest === 'res:natal' || dest === 'res:principal') {
     const resId = dest.split(':')[1];
     destLabel = 'Reserva · ' + labelOf(resId);
-    data.contributions.push({ id: crypto.randomUUID(), from: 'Shopee', to: resId, amount, month: depMonth, desc: 'Comissão Shopee' });
+    data.contributions.push({ id: crypto.randomUUID(), from: 'Shopee', to: resId, amount, month: depMonth, desc: 'Comissão Shopee (líquido)' });
   } else if (dest && dest.startsWith('cat:')) {
     const catId = dest.slice(4);
     const catName = labelOf(catId);
     destLabel = 'Categoria · ' + catName;
-    data.moves.push({ id: crypto.randomUUID(), from: 'Shopee', to: catId, amount, month: depMonth, desc: 'Depósito Shopee' });
+    data.moves.push({ id: crypto.randomUUID(), from: 'Shopee', to: catId, amount, month: depMonth, desc: 'Depósito Shopee (líquido)' });
   }
-  data.shopee.available = round2(Math.max(0, data.shopee.available - amount));
-  data.shopee.deposits.push({ id: crypto.randomUUID(), month: depMonth, date: todayKey(), amount, dest, destLabel });
+  data.shopee.available = 0;
+  data.shopee.deposits.push({ id: crypto.randomUUID(), month: depMonth, date: todayKey(), amount, grossCleared, taxDiff, dest, destLabel });
   hideDepositModal();
-  persist('Depósito confirmado ✓');
+  persist('Depósito líquido confirmado e Shopee zerada ✓');
 }
 function invoiceMonths() {
   const map = {};
@@ -1523,6 +1542,8 @@ function saveClose() {
 }
 function undoClose() { const m = monthKey(); delete data.closed[m]; data.moves = data.moves.filter(x => !(x.month === m && x.desc === 'Sobra do fechamento')); persist('Fechamento desfeito ✓'); }
 function saveSettings() {
+  const startInp = document.getElementById('incomeStartMonth')?.value;
+  if (startInp) data.incomeStartMonth = startInp;
   data.income = Math.max(0, Number(document.getElementById('income').value) || 0);
   data.tithe = Math.min(100, Math.max(0, Number(document.getElementById('tithe').value) || 0));
   data.savePercent = Math.min(100, Math.max(0, Number(document.getElementById('savePercent').value) || 0));

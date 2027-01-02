@@ -759,6 +759,23 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
       </details>
     </div>
 
+    <div class="res-card">
+      <div class="res-top" style="align-items:flex-start">
+        <div class="res-info">
+          <div class="res-name">Rendas extras · Presentes</div>
+          <div class="res-type">Entrada pontual</div>
+          <div class="res-val" id="giftsTotalVal">R$ 0,00</div>
+          <div class="res-meta" id="giftsMeta"><div>Sem entradas registradas ainda</div></div>
+        </div>
+        <button class="res-btn" onclick="openGiftModal()">+ Presente</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sectiontitle">Rendas extras e presentes recebidos</div>
+      <div id="giftsHistory"></div>
+    </div>
+
     <div class="card">
       <div class="sectiontitle">Depósitos recebidos</div>
       <div id="shopeeDepositsHistory"></div>
@@ -910,6 +927,21 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 </nav>
 
 <!-- Modais -->
+<div class="modalback" id="giftModal" style="z-index:45" onclick="if(event.target===this)hideGiftModal()">
+  <div class="modal">
+    <div class="modalhead"><span>Registrar renda extra / presente</span><button class="x" onclick="hideGiftModal()">✕</button></div>
+    <label>Valor recebido (R$)</label>
+    <input id="giftAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00">
+    <label>Mês do recebimento</label>
+    <input id="giftMonth" type="month">
+    <label>Origem / descrição (opcional)</label>
+    <input id="giftDesc" maxlength="60" placeholder="Ex.: presente de família, freela...">
+    <label>Para onde vai esse dinheiro?</label>
+    <select id="giftDest"></select>
+    <button class="primary" onclick="confirmGiftEntry()">Salvar entrada</button>
+  </div>
+</div>
+
 <div class="modalback" id="depositModal" style="z-index:45" onclick="if(event.target===this)hideDepositModal()">
   <div class="modal">
     <div class="modalhead"><span>Confirmar depósito Shopee</span><button class="x" onclick="hideDepositModal()">✕</button></div>
@@ -1007,7 +1039,7 @@ const defaults = {
     { id: 'food', name: 'Saídas & Transporte', amount: 65 }
   ],
   reserves: { principal: 0, natal: 0 },
-  purchases: [], moves: [], closed: {}, contributions: [],
+  purchases: [], moves: [], closed: {}, contributions: [], gifts: [],
   shopee: defaultShopee
 };
 let data = load();
@@ -1045,7 +1077,14 @@ function load() {
     const shopee = x.shopee
       ? { entries: { ...(x.shopee.entries || {}) }, available: Number(x.shopee.available ?? 0), deposits: Array.isArray(x.shopee.deposits) ? x.shopee.deposits : [] }
       : structuredClone(defaultShopee);
-    const loaded = { ...structuredClone(defaults), ...x, reserves: { ...structuredClone(defaults.reserves), ...(x.reserves || {}) }, budgets: Array.isArray(x.budgets) && x.budgets.length ? x.budgets : structuredClone(defaults.budgets), shopee };
+    const loaded = {
+      ...structuredClone(defaults),
+      ...x,
+      reserves: { ...structuredClone(defaults.reserves), ...(x.reserves || {}) },
+      budgets: Array.isArray(x.budgets) && x.budgets.length ? x.budgets : structuredClone(defaults.budgets),
+      gifts: Array.isArray(x.gifts) ? x.gifts : [],
+      shopee
+    };
     const cleaned = cleanupOrphanAdvanceMoves(loaded);
     if (cleaned > 0) {
       try { localStorage.setItem(KEY, JSON.stringify(loaded)); } catch {}
@@ -1088,6 +1127,7 @@ function labelOf(id) {
   if (id === 'natal') return 'Natal 2027';
   if (id === 'Renda') return 'Renda';
   if (id === 'Shopee') return 'Comissão Shopee';
+  if (id === 'Presente') return 'Renda extra / Presente';
   if (id === 'Retirada') return 'Retirada';
   if (id === 'Adiantamento') return 'Adiantamento';
   return (data.budgets.find(c => c.id === id) || {}).name || 'Categoria removida';
@@ -1133,8 +1173,14 @@ function render() {
   document.getElementById('categories').innerHTML = cats.length ? cats.map(c => {
     const b = catBudget(c, m), s = spent(c.id, m), left = b - s, carry = openingCarry(c.id, m);
     const shopeeBoost = data.moves.filter(x => x.to === c.id && x.month === m && x.from === 'Shopee').reduce((acc, x) => acc + Number(x.amount || 0), 0);
+    const giftBoost = data.moves.filter(x => x.to === c.id && x.month === m && x.from === 'Presente').reduce((acc, x) => acc + Number(x.amount || 0), 0);
+    const extraBoost = round2(shopeeBoost + giftBoost);
     const p = b > 0 ? Math.min(100, Math.max(0, s / b * 100)) : (s > 0 ? 100 : 0);
-    return `<div class="cat"><div class="cathead"><div class="catname">${esc(c.name)} ${shopeeBoost > 0 ? `<span class="pill good" title="Reforço Shopee no mês">+${money(shopeeBoost)} Shopee</span>` : ''}</div><div class="money ${left < 0 ? 'bad' : ''}">${money(left)}</div></div><div class="bar"><i class="${left < 0 ? 'over' : ''}" style="width:${p}%"></i></div><div class="small muted">Orçamento ${money(b)}${carry !== 0 ? ` · ant. ${money(carry)}` : ''}${shopeeBoost > 0 ? ` · Shopee +${money(shopeeBoost)}` : ''} · gasto ${money(s)} ${left < 0 ? '<span class="pill red">Estourou</span>' : ''}</div></div>`;
+    const badges = [
+      shopeeBoost > 0 ? `<span class="pill good" title="Reforço Shopee no mês">+${money(shopeeBoost)} Shopee</span>` : '',
+      giftBoost > 0 ? `<span class="pill good" title="Reforço extra/presente no mês">+${money(giftBoost)} Extra</span>` : ''
+    ].filter(Boolean).join(' ');
+    return `<div class="cat"><div class="cathead"><div class="catname">${esc(c.name)} ${badges}</div><div class="money ${left < 0 ? 'bad' : ''}">${money(left)}</div></div><div class="bar"><i class="${left < 0 ? 'over' : ''}" style="width:${p}%"></i></div><div class="small muted">Orçamento ${money(b)}${carry !== 0 ? ` · ant. ${money(carry)}` : ''}${extraBoost > 0 ? ` · extras +${money(extraBoost)}` : ''} · gasto ${money(s)} ${left < 0 ? '<span class="pill red">Estourou</span>' : ''}</div></div>`;
   }).join('') : '<div class="empty">Nenhuma categoria cadastrada.</div>';
   const over = cats.filter(c => catBudget(c, m) - spent(c.id, m) < 0);
   document.getElementById('titheQuick').textContent = money(plannedTitheForIncome(monthIncome));
@@ -1171,6 +1217,16 @@ function render() {
   document.getElementById('shopeeAvailInput').value = sh.available ? sh.available.toFixed(2) : '';
   const mInp = document.getElementById('shopeeMonthInput');
   if (mInp && !mInp.value) mInp.value = monthKey();
+
+  // Rendas extras / Presentes
+  const gifts = [...(data.gifts || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const monthGiftsTotal = round2(gifts.filter(g => g.month === m).reduce((s, g) => s + Number(g.amount || 0), 0));
+  const allGiftsTotal = round2(gifts.reduce((s, g) => s + Number(g.amount || 0), 0));
+  document.getElementById('giftsTotalVal').textContent = money(monthGiftsTotal);
+  document.getElementById('giftsMeta').innerHTML = `<div>Neste mês: ${money(monthGiftsTotal)} · Total acumulado: ${money(allGiftsTotal)}</div>`;
+  document.getElementById('giftsHistory').innerHTML = gifts.length
+    ? gifts.map(g => `<div class="entry"><div><b>${esc(g.desc || 'Presente')}</b><div class="tiny">${monthLabel(g.month)} · ${esc(g.destLabel || 'Registrado')}</div></div><div class="entry-right"><b class="good">+${money(g.amount)}</b><button type="button" class="btn-undo-hist" onclick="deleteGiftEntry('${g.id}')">Remover</button></div></div>`).join('')
+    : '<div class="empty">Nenhuma renda extra ou presente registrado ainda.</div>';
 
   const deps = [...(data.shopee.deposits || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   document.getElementById('shopeeDepositsHistory').innerHTML = deps.length ? deps.map(d => {
@@ -1240,6 +1296,84 @@ function runToastUndo() {
   document.getElementById('toast').classList.remove('show');
   if (typeof fn === 'function') fn();
 }
+
+// Rendas extras / Presentes
+function openGiftModal() {
+  const sel = document.getElementById('giftDest');
+  const catOpts = (data.budgets || []).map(c => `<option value="cat:${c.id}">Categoria · ${esc(c.name)}</option>`).join('');
+  sel.innerHTML = `
+    ${catOpts}
+    <option value="res:natal">Reserva · Natal 2027</option>
+    <option value="res:principal">Reserva · Fundo de segurança</option>
+    <option value="none">Só registrar no histórico</option>
+  `;
+  document.getElementById('giftAmount').value = '';
+  document.getElementById('giftMonth').value = monthKey();
+  document.getElementById('giftDesc').value = '';
+  document.getElementById('giftModal').classList.add('show');
+}
+function hideGiftModal() { document.getElementById('giftModal').classList.remove('show'); }
+function confirmGiftEntry() {
+  const amount = round2(Number(document.getElementById('giftAmount').value) || 0);
+  const giftMonth = document.getElementById('giftMonth').value || monthKey();
+  const desc = (document.getElementById('giftDesc').value || '').trim() || 'Presente';
+  const dest = document.getElementById('giftDest').value;
+  if (amount <= 0) return;
+
+  let destLabel = 'Registrado no histórico';
+  let refKind = null;
+  let refId = null;
+
+  if (dest === 'res:natal' || dest === 'res:principal') {
+    const resId = dest.split(':')[1];
+    refKind = 'contrib';
+    refId = crypto.randomUUID();
+    destLabel = 'Reserva · ' + labelOf(resId);
+    data.contributions.push({ id: refId, from: 'Presente', to: resId, amount, month: giftMonth, desc });
+  } else if (dest && dest.startsWith('cat:')) {
+    const catId = dest.slice(4);
+    refKind = 'move';
+    refId = crypto.randomUUID();
+    destLabel = 'Categoria · ' + labelOf(catId);
+    data.moves.push({ id: refId, from: 'Presente', to: catId, amount, month: giftMonth, desc });
+  }
+
+  const giftId = crypto.randomUUID();
+  data.gifts = Array.isArray(data.gifts) ? data.gifts : [];
+  data.gifts.push({ id: giftId, month: giftMonth, date: todayKey(), amount, desc, dest, destLabel, refKind, refId });
+
+  hideGiftModal();
+  persist('Renda extra registrada ✓', () => {
+    data.gifts = data.gifts.filter(g => g.id !== giftId);
+    if (refKind === 'contrib') data.contributions = data.contributions.filter(x => x.id !== refId);
+    if (refKind === 'move') data.moves = data.moves.filter(x => x.id !== refId);
+    persist('Entrada desfeita ✓');
+  });
+}
+function deleteGiftEntry(id) {
+  const list = data.gifts || [];
+  const idx = list.findIndex(g => g.id === id);
+  if (idx === -1) return;
+  const removed = structuredClone(list[idx]);
+  list.splice(idx, 1);
+  if (removed.refKind === 'contrib' && removed.refId) {
+    data.contributions = data.contributions.filter(x => x.id !== removed.refId);
+  }
+  if (removed.refKind === 'move' && removed.refId) {
+    data.moves = data.moves.filter(x => x.id !== removed.refId);
+  }
+  persist('Entrada removida ✓', () => {
+    data.gifts.splice(Math.min(idx, data.gifts.length), 0, removed);
+    if (removed.refKind === 'contrib' && removed.refId) {
+      data.contributions.push({ id: removed.refId, from: 'Presente', to: removed.dest.split(':')[1], amount: removed.amount, month: removed.month, desc: removed.desc });
+    }
+    if (removed.refKind === 'move' && removed.refId) {
+      data.moves.push({ id: removed.refId, from: 'Presente', to: removed.dest.slice(4), amount: removed.amount, month: removed.month, desc: removed.desc });
+    }
+    persist('Restaurado ✓');
+  });
+}
+
 function saveShopeeAvailable() {
   const prev = round2(Math.max(0, Number(data.shopee.available || 0)));
   const val = round2(Math.max(0, Number(document.getElementById('shopeeAvailInput').value) || 0));
@@ -1553,7 +1687,7 @@ function saveSettings() {
   persist('Configurações salvas ✓');
 }
 function exportData() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = 'backup-meu-controle-financeiro.json'; a.click(); }
-function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const x = JSON.parse(r.result); data = { ...structuredClone(defaults), ...x, shopee: x.shopee || structuredClone(defaultShopee) }; cleanupOrphanAdvanceMoves(data); persist(); } catch { alert('Arquivo inválido.'); } }; r.readAsText(f); }
+function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const x = JSON.parse(r.result); data = { ...structuredClone(defaults), ...x, gifts: Array.isArray(x.gifts) ? x.gifts : [], shopee: x.shopee || structuredClone(defaultShopee) }; cleanupOrphanAdvanceMoves(data); persist(); } catch { alert('Arquivo inválido.'); } }; r.readAsText(f); }
 function resetData() { if (confirm('Apagar todos os dados?')) { data = structuredClone(defaults); persist(); } }
 function applyWineTheme(mode) { const dark = mode === 'dark'; document.body.classList.toggle('theme-wine-dark', dark); try { localStorage.setItem(KEY + '_theme', mode); } catch {} }
 function toggleWineTheme() { applyWineTheme(document.body.classList.contains('theme-wine-dark') ? 'light' : 'dark'); }
